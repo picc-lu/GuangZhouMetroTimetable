@@ -318,49 +318,65 @@ function updateFetchErrorBadge() {
 
 // ========== 票价查询（官方 API） ==========
 
+// 票价表切换时间点：2026-12-28 05:00（本地时间）
+const FARES_SWITCH_TIME = new Date(2026, 11, 28, 5, 0, 0).getTime();
+const FARES_DEFAULT_URL = './data/fares.json';
+const FARES_20261228_URL = './data/fares_20261228.json';
+
+/** 根据当前时间选择票价表文件 */
+function getFaresUrl() {
+    return Date.now() >= FARES_SWITCH_TIME ? FARES_20261228_URL : FARES_DEFAULT_URL;
+}
+
 let _localFaresData = null;
 let _localFaresPromise = null;
+let _localFaresUrl = null;   // 当前已加载/正在加载的票价表 URL
+
+function _fetchFaresJson(url) {
+    return fetch(url).then(res => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+    });
+}
 
 function preloadFares() {
-    if (!_localFaresPromise) {
-        _localFaresPromise = fetch('./data/fares.json')
-            .then(res => {
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                return res.json();
-            })
-            .then(data => {
-                _localFaresData = data;
-                console.log('[票价] 预加载成功');
-                return data;
-            })
-            .catch(err => {
-                console.warn('[票价] 预加载本地 fares.json 失败', err);
-                _localFaresData = {};
-                return _localFaresData;
-            });
+    const url = getFaresUrl();
+
+    // URL 未变化，复用已有 promise（无论成功或失败）
+    if (_localFaresPromise && _localFaresUrl === url) {
+        return _localFaresPromise;
     }
+
+    _localFaresUrl = url;
+    _localFaresData = null;
+    _localFaresPromise = _fetchFaresJson(url)
+        .catch(err => {
+            // 新票价表加载失败时回退到默认 fares.json，保证可用性
+            if (url !== FARES_DEFAULT_URL) {
+                console.warn(`[票价] 加载 ${url} 失败，回退到 ${FARES_DEFAULT_URL}`, err);
+                return _fetchFaresJson(FARES_DEFAULT_URL);
+            }
+            throw err;
+        })
+        .then(data => {
+            _localFaresData = data;
+            console.log('[票价] 预加载成功:', _localFaresUrl);
+            return data;
+        })
+        .catch(err => {
+            console.warn('[票价] 预加载本地 fares.json 失败', err);
+            _localFaresData = {};
+            return _localFaresData;
+        });
+
     return _localFaresPromise;
 }
 
 async function fetchRouteFare(startStation, endStation) {
-    if (!_localFaresData) {
-        if (!_localFaresPromise) {
-            _localFaresPromise = fetch('./data/fares.json')
-                .then(res => {
-                    if (!res.ok) throw new Error('HTTP ' + res.status);
-                    return res.json();
-                })
-                .then(data => {
-                    _localFaresData = data;
-                    return data;
-                })
-                .catch(err => {
-                    console.warn('[票价] 加载本地 fares.json 失败', err);
-                    _localFaresData = {};
-                    return _localFaresData;
-                });
-        }
-        await _localFaresPromise;
+    const url = getFaresUrl();
+    // 首次加载，或跨过 2026-12-28 05:00 后 URL 变化，则重新加载
+    if (!_localFaresData || _localFaresUrl !== url) {
+        await preloadFares();
     }
 
     if (!_localFaresData) return null;

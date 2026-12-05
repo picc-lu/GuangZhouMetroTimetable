@@ -1,4 +1,4 @@
-const CACHE_NAME = `gz-metro-v1.2.23`;
+const CACHE_NAME = `gz-metro-v1.2.24`;
 const ASSETS = [
     './',
     './index.html',
@@ -38,6 +38,7 @@ const ASSETS = [
     './data/transfers.json',
     './data/headways.json',
     './data/fares.json',
+    './data/fares_20261228.json',
     './data/daily-times.json',
     './css/route-shell.css',
     './css/route-options.css',
