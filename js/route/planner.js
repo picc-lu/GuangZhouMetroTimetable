@@ -209,6 +209,46 @@ function resolveGraphStationNode(rawName, kind) {
    主流程：优先规避延误，无路可走则回退
    ========================================== */
 async function planRoutes(startStation, endStation, departMin, sortMode = 'fastest', maxTransferMin = null, avoidOutOfStation = false, arriveMode = false, avoidCtrlStations = null) {
+    try {
+        // 获取最新的车站管制信息（内部自带 60 秒缓存，不会频繁请求接口）
+        const ctrlMap = await fetchStationControllers();
+        if (ctrlMap) {
+            const checkStopService = (stationName) => {
+                if (!stationName) return null;
+
+                // 兼容别名查询
+                let namesToTry = [stationName];
+                if (typeof STATION_NAME_ALIASES !== 'undefined' && STATION_NAME_ALIASES[stationName]) {
+                    namesToTry.push(STATION_NAME_ALIASES[stationName]);
+                }
+                if (typeof canonicalStation === 'function') {
+                    const canon = canonicalStation(stationName);
+                    if (canon !== stationName) namesToTry.push(canon);
+                }
+
+                for (const name of namesToTry) {
+                    const info = ctrlMap[name];
+                    if (info && info.type === 'NOSTOP') {
+                        return info.typeText || '停止对外服务';
+                    }
+                }
+                return null;
+            };
+
+            const startStopReason = checkStopService(startStation);
+            if (startStopReason) {
+                return { error: `「${startStation}」站${startStopReason}，无法规划路线` };
+            }
+
+            const endStopReason = checkStopService(endStation);
+            if (endStopReason) {
+                return { error: `「${endStation}」站${endStopReason}，无法规划路线` };
+            }
+        }
+    } catch (err) {
+        console.warn('[路径规划] 获取车站管制信息失败，将跳过状态拦截', err);
+    }
+
     await loadRouteGraph();
     await loadHeadwayData();
     applyDynamicHeadway(departMin);

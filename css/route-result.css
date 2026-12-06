@@ -152,7 +152,7 @@
     border-radius: 4px;
     box-shadow: 0 0 5px 0 rgba(255, 255, 255, 0.5);
     flex: 1;
-    margin: -4px 0 -15px 0;
+    margin: -4px 0 -15px;
     min-height: 20px;
     width: 5px;
 }
@@ -228,9 +228,9 @@
     color: #e2e8f0;
 }
 .tag-icon-val svg {
-    margin-bottom: 0px;
-    margin-left: 0px;
-    margin-right: 0px;
+    margin-bottom: 0;
+    margin-left: 0;
+    margin-right: 0;
 }
 /* 1. 火柴人：身体右侧本身自带留白，往前挪一点 */
 .icon-walk {
@@ -628,11 +628,11 @@
     transform-origin: center;
 }
 @keyframes tapWave {
-    0% { transform: scale(0.5); opacity: 1; }
-    100% { transform: scale(1.5); opacity: 0; }
+    0% { opacity: 1; transform: scale(0.5); }
+    100% { opacity: 0; transform: scale(1.5); }
 }
 
-.official-msg-content p { margin: 0 0 4px 0; }
+.official-msg-content p { margin: 0 0 4px; }
 .official-msg-content p:last-child { margin-bottom: 0; }
 
 #route-btn-alternate {

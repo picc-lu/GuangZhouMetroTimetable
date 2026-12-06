@@ -4,10 +4,9 @@ let _routeWaitRatio = 0.5;
 let _routeTooltipTimer = null;
 
 function showRouteTooltip(targetEl, text) {
-    let tooltip = document.getElementById('route-tooltip');
-    if (tooltip) tooltip.remove(); // 移除旧的
+    document.getElementById('route-tooltip')?.remove();
 
-    tooltip = document.createElement('div');
+    const tooltip = document.createElement('div');
     tooltip.id = 'route-tooltip';
     tooltip.className = 'route-tooltip';
     tooltip.textContent = text;
@@ -21,16 +20,11 @@ function showRouteTooltip(targetEl, text) {
     // 初始状态（稍微靠下一点，用于实现上浮动画）
     tooltip.style.transform = 'translate(-50%, -100%) translateY(4px)';
 
-    // 下一帧触发动画显示
-    requestAnimationFrame(() => {
-        tooltip.classList.add('show');
-    });
+    requestAnimationFrame(() => tooltip.classList.add('show'));
 
-    // 3秒后自动消失
     if (_routeTooltipTimer) clearTimeout(_routeTooltipTimer);
     _routeTooltipTimer = setTimeout(() => {
         tooltip.classList.remove('show');
-        // 等过渡动画结束再移除 DOM
         setTimeout(() => tooltip.remove(), 200);
     }, 3000);
 }
@@ -285,16 +279,13 @@ function ensureRouteOverlay() {
     document.body.appendChild(ov.querySelector('#route-start-suggestions'));
     document.body.appendChild(ov.querySelector('#route-end-suggestions'));
 
-    const hPanel = ov.querySelector('#route-hour-panel');
-    const mPanel = ov.querySelector('#route-minute-panel');
-    if (hPanel) {
-        hPanel.style.display = 'none';
-        document.body.appendChild(hPanel);
-    }
-    if (mPanel) {
-        mPanel.style.display = 'none';
-        document.body.appendChild(mPanel);
-    }
+    ['#route-hour-panel', '#route-minute-panel'].forEach(sel => {
+        const panel = ov.querySelector(sel);
+        if (panel) {
+            panel.style.display = 'none';
+            document.body.appendChild(panel);
+        }
+    });
 
     initRouteTimePickers(ov);
 
@@ -317,13 +308,10 @@ function ensureRouteOverlay() {
             if (!btn) return;
             e.stopPropagation();
             const mode = btn.dataset.mode;
-            if (mode === 'arrive' && !_routeArriveMode) {
-                _routeArriveMode = true;
-            } else if (mode === 'depart' && _routeArriveMode) {
-                _routeArriveMode = false;
-            } else {
-                return;
-            }
+            if (mode === 'arrive' && !_routeArriveMode) _routeArriveMode = true;
+            else if (mode === 'depart' && _routeArriveMode) _routeArriveMode = false;
+            else return;
+
             timeModeWrap.querySelectorAll('.route-time-mode-btn').forEach(b => {
                 b.classList.toggle('active', b === btn);
             });
@@ -340,6 +328,7 @@ function ensureRouteOverlay() {
 
     // 起点定位按钮逻辑
     const startLocateBtn = ov.querySelector('#route-start-locate');
+    const startInput = ov.querySelector('#route-start');
     if (startLocateBtn) {
         if (typeof IS_TOY_ENV !== 'undefined' && IS_TOY_ENV) {
             startLocateBtn.style.display = 'none';
@@ -356,10 +345,8 @@ function ensureRouteOverlay() {
                 if (spinner) spinner.style.display = 'block';
 
                 try {
-                    // 调用我们马上要写的定位获取函数
                     const nearest = await getNearestStationForRoute();
                     if (nearest) {
-                        const startInput = ov.querySelector('#route-start');
                         startInput.value = nearest;
                         // 清除错误红框
                         const field = startInput.closest('.route-field');
@@ -379,8 +366,7 @@ function ensureRouteOverlay() {
                 }
             });
 
-            const startInput = ov.querySelector('#route-start');
-            if (startInput && !(typeof IS_TOY_ENV !== 'undefined' && IS_TOY_ENV)) {
+            if (startInput) {
                 const updateLocateBtnDisplay = () => {
                     startLocateBtn.style.display = startInput.value.trim() === '' ? 'flex' : 'none';
                 };
@@ -404,17 +390,16 @@ function ensureRouteOverlay() {
     enableSelectAllOnFocus(ov.querySelector('#route-max-transfer-min'));
 
     // 步行速度变化
-    const walkSpeedRadios = ov.querySelectorAll('input[name="route-walk-speed"]');
-    walkSpeedRadios.forEach(radio => {
+    ov.querySelectorAll('input[name="route-walk-speed"]').forEach(radio => {
         radio.addEventListener('change', (e) => {
-            if (e.target.checked) {
-                const v = parseFloat(e.target.value);
-                if (typeof ROUTE_GRAPH !== 'undefined' && ROUTE_GRAPH.loaded && !isNaN(v)) {
-                    ROUTE_GRAPH.userWalkSpeed = v;
-                }
+            if (!e.target.checked) return;
+            const v = parseFloat(e.target.value);
+            if (typeof ROUTE_GRAPH !== 'undefined' && ROUTE_GRAPH.loaded && !isNaN(v)) {
+                ROUTE_GRAPH.userWalkSpeed = v;
             }
         });
     });
+
     let savedWaitRatio = localStorage.getItem('gz_route_wait_ratio');
     if (savedWaitRatio !== null) {
         _routeWaitRatio = parseFloat(savedWaitRatio);
@@ -433,9 +418,7 @@ function ensureRouteOverlay() {
     };
 
     if (waitSlider) {
-        let initVal = Math.round((_routeWaitRatio - 0.5) / 0.5 * 6);
-        if (initVal < 0) initVal = 0;
-        if (initVal > 6) initVal = 6;
+        const initVal = Math.max(0, Math.min(6, Math.round((_routeWaitRatio - 0.5) / 0.5 * 6)));
         syncWaitSlider(initVal);
 
         waitSlider.addEventListener('input', (e) => {
@@ -445,7 +428,7 @@ function ensureRouteOverlay() {
             syncWaitSlider(val);
         });
 
-        // 新增：接管文字与空白区域的点击和拖动
+        // 接管文字与空白区域的点击和拖动
         const waitSliderWrap = ov.querySelector('.route-wait-slider-wrap');
         if (waitSliderWrap) {
             let isDragging = false;
@@ -458,9 +441,7 @@ function ensureRouteOverlay() {
                 let x = clientX - trackLeft;
                 x = Math.max(0, Math.min(x, trackWidth));
 
-                const ratio = x / trackWidth;
-                let val = Math.round(ratio * 6);
-
+                const val = Math.round((x / trackWidth) * 6);
                 if (parseInt(waitSlider.value, 10) !== val) {
                     waitSlider.value = val;
                     waitSlider.dispatchEvent(new Event('input', { bubbles: true }));
@@ -468,9 +449,7 @@ function ensureRouteOverlay() {
             };
 
             waitSliderWrap.addEventListener('pointerdown', (e) => {
-                // 如果点的是原生 input 的区域，就让原生处理，不干涉
                 if (e.target === waitSlider) return;
-
                 isDragging = true;
                 waitSliderWrap.setPointerCapture(e.pointerId);
                 updateFromX(e.clientX);
@@ -478,15 +457,13 @@ function ensureRouteOverlay() {
             });
 
             waitSliderWrap.addEventListener('pointermove', (e) => {
-                if (!isDragging) return;
-                updateFromX(e.clientX);
+                if (isDragging) updateFromX(e.clientX);
             });
 
             const stopDrag = (e) => {
-                if (isDragging) {
-                    isDragging = false;
-                    waitSliderWrap.releasePointerCapture(e.pointerId);
-                }
+                if (!isDragging) return;
+                isDragging = false;
+                waitSliderWrap.releasePointerCapture(e.pointerId);
             };
 
             waitSliderWrap.addEventListener('pointerup', stopDrag);
@@ -532,9 +509,7 @@ function ensureRouteOverlay() {
 
             stops.classList.remove('swap-out');
             stops.classList.add('swap-in');
-            setTimeout(() => {
-                stops.classList.remove('swap-in');
-            }, 240);
+            setTimeout(() => stops.classList.remove('swap-in'), 240);
         }, 220);
     });
 
@@ -564,14 +539,12 @@ function ensureRouteOverlay() {
     // 排序方式切换 → 同步更新底部 meta 文案，并自动执行规划
     ov.querySelectorAll('input[name="route-sort"]').forEach(radio => {
         radio.addEventListener('change', (e) => {
-            if (e.target.checked) {
-                setRouteMeta(routeMetaText());
-                // 只要起点和终点有内容，就自动触发一次规划
-                const startVal = ov.querySelector('#route-start').value.trim();
-                const endVal = ov.querySelector('#route-end').value.trim();
-                if (startVal && endVal && typeof runRoutePlanning === 'function') {
-                    void runRoutePlanning();
-                }
+            if (!e.target.checked) return;
+            setRouteMeta(routeMetaText());
+            const startVal = ov.querySelector('#route-start').value.trim();
+            const endVal = ov.querySelector('#route-end').value.trim();
+            if (startVal && endVal && typeof runRoutePlanning === 'function') {
+                void runRoutePlanning();
             }
         });
     });
@@ -605,10 +578,7 @@ function ensureRouteOverlay() {
         const el = ov.querySelector(sel);
         if (!el) return;
         el.addEventListener('input', () => {
-            if (el.value.trim()) {
-                const field = el.closest('.route-field');
-                if (field) field.classList.remove('input-error');
-            }
+            if (el.value.trim()) el.closest('.route-field')?.classList.remove('input-error');
         });
     });
 
@@ -621,18 +591,9 @@ function ensureRouteOverlay() {
 /* ==========================================
    时间选择（下拉面板：每行一个）
    ========================================== */
-const ROUTE_HOURS = (() => {
-    const arr = [];
-    for (let h = 5; h <= 23; h++) arr.push(h);
-    arr.push(0, 1);
-    return arr;
-})();
+const ROUTE_HOURS = [...Array(19)].map((_, i) => i + 5).concat(0, 1);
 
-const ROUTE_MINUTES = (() => {
-    const arr = [];
-    for (let m = 0; m < 60; m += 5) arr.push(m);
-    return arr;
-})();
+const ROUTE_MINUTES = Array.from({length: 12}, (_, i) => i * 5);
 
 function initRouteTimePickers(ov) {
     const hourTrigger = ov.querySelector('#route-hour-trigger');
@@ -656,8 +617,7 @@ function initRouteTimePickers(ov) {
         cell.addEventListener('click', (e) => {
             e.stopPropagation();
             const h = parseInt(cell.dataset.hour, 10);
-            const curMin = parseInt(minuteTrigger.textContent, 10);
-            _routeDepartMin = h * 60 + curMin;
+            _routeDepartMin = h * 60 + parseInt(minuteTrigger.textContent, 10);
             hourTrigger.textContent = String(h).padStart(2, '0');
             hourPanel.style.display = 'none';
             setRouteMeta(routeMetaText());
@@ -671,8 +631,7 @@ function initRouteTimePickers(ov) {
         cell.addEventListener('click', (e) => {
             e.stopPropagation();
             const m = parseInt(cell.dataset.minute, 10);
-            const curHour = parseInt(hourTrigger.textContent, 10);
-            _routeDepartMin = curHour * 60 + m;
+            _routeDepartMin = parseInt(hourTrigger.textContent, 10) * 60 + m;
             minuteTrigger.textContent = String(m).padStart(2, '0');
             minutePanel.style.display = 'none';
             setRouteMeta(routeMetaText());
@@ -692,31 +651,21 @@ function initRouteTimePickers(ov) {
         minutePanel.style.display = 'none';
     });
 
-    hourTrigger.addEventListener('click', function (e) {
+    const togglePanel = (panel, trigger, otherPanel) => (e) => {
         e.stopPropagation();
-        minutePanel.style.display = 'none';
-        const isHidden = hourPanel.style.display === 'none' || !hourPanel.style.display;
+        otherPanel.style.display = 'none';
+        const isHidden = panel.style.display === 'none' || !panel.style.display;
         if (isHidden) {
-            hourPanel.style.display = 'grid'; // 先显示
-            positionTimePanel(hourPanel, hourTrigger); // 再定位
+            panel.style.display = 'grid'; // 先显示
+            positionTimePanel(panel, trigger); // 再定位
         } else {
-            hourPanel.style.display = 'none';
+            panel.style.display = 'none';
         }
-        this.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
-    });
+        trigger.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+    };
 
-    minuteTrigger.addEventListener('click', function (e) {
-        e.stopPropagation();
-        hourPanel.style.display = 'none';
-        const isHidden = minutePanel.style.display === 'none' || !minutePanel.style.display;
-        if (isHidden) {
-            minutePanel.style.display = 'grid';
-            positionTimePanel(minutePanel, minuteTrigger);
-        } else {
-            minutePanel.style.display = 'none';
-        }
-        this.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
-    });
+    hourTrigger.addEventListener('click', togglePanel(hourPanel, hourTrigger, minutePanel));
+    minuteTrigger.addEventListener('click', togglePanel(minutePanel, minuteTrigger, hourPanel));
 
     refreshRouteTimeTriggers();
 }
@@ -753,7 +702,7 @@ function positionTimePanel(panel, trigger) {
 function refreshRouteTimeTriggers() {
     const min = getRouteDepartMin();
     const mm = ((min % 1440) + 1440) % 1440;
-    let h = Math.floor(mm / 60);
+    const h = Math.floor(mm / 60);
     const m = mm % 60;
 
     _routeOverlay.querySelector('#route-hour-trigger').textContent = String(h).padStart(2, '0');
@@ -810,14 +759,12 @@ function closeRoutePlanner() {
 }
 
 function routeMetaText(showFewerDetail = false) {
+    if (_routeArriveMode) return '';
+
     const sortRadio = _routeOverlay
         ? _routeOverlay.querySelector('input[name="route-sort"]:checked')
         : null;
     const sortMode = sortRadio ? sortRadio.value : 'fastest';
-
-    if (_routeArriveMode) {
-        return '';
-    }
 
     if (sortMode === 'fewer-transfers' && showFewerDetail) {
         return `<span class="route-meta-sub" style="display:block; margin-top:0;">最多显示 5 个比「最快优先」首位<u>慢 30 分钟以内</u>的结果</span>`;
@@ -844,15 +791,14 @@ function hideAllRouteLegends() {
 function updateSortOptionStatus() {
     if (!_routeOverlay) return;
 
-    // 获取当前选定的时间（出发模式为出发时间，到达模式为目标到达时间）
-    const timeMin = getRouteDepartMin();
-
-    // 判断是否在 05:00 (300) ~ 21:00 (1260) 之间
-    const isDaytime = (timeMin >= 5 * 60 && timeMin < 21 * 60);
-
     const consInput = _routeOverlay.querySelector('input[name="route-sort"][value="conservative"]');
     if (!consInput) return;
     const consLabel = consInput.closest('.route-sort-option');
+
+    // 获取当前选定的时间（出发模式为出发时间，到达模式为目标到达时间）
+    const timeMin = getRouteDepartMin();
+    // 判断是否在 05:00 (300) ~ 21:00 (1260) 之间
+    const isDaytime = (timeMin >= 5 * 60 && timeMin < 21 * 60);
 
     if (isDaytime) {
         // 白天：禁用
@@ -885,8 +831,9 @@ function updateCtrlOptionStatus() {
     if (!ctrlCheck || !label || !reasonEl) return;
 
     const now = new Date();
-    const nowMin = now.getHours() * 60 + now.getMinutes();
-    const isDeadTime = now.getHours() >= 2 && now.getHours() <= 4;
+    const h = now.getHours();
+    const nowMin = h * 60 + now.getMinutes();
+    const isDeadTime = h >= 2 && h <= 4;
     const isFar = isTimeFarFromNow();
 
     if (isFar || isDeadTime) {
@@ -927,22 +874,20 @@ function getNearestStationForRoute() {
                 // 转换为 GCJ02 坐标系（高德/腾讯坐标系）
                 const [gcjLat, gcjLng] = wgs84ToGcj02(latitude, longitude);
 
-                let minDist = Infinity;
-                let nearestName = '';
-
                 if (typeof STATION_COORDS === 'undefined' || !STATION_COORDS) {
                     reject('站点坐标未加载');
                     return;
                 }
 
-                for (const [name, coord] of Object.entries(STATION_COORDS)) {
+                let minDist = Infinity;
+                let nearestName = '';
+
+                for (const [name, [sLng, sLat]] of Object.entries(STATION_COORDS)) {
                     // 排除不支持路径规划的站（如有轨电车等）
                     const lines = STATION_INDEX[name] || [];
                     if (typeof isRouteEligibleStation === 'function' && !isRouteEligibleStation(name, lines)) {
                         continue;
                     }
-
-                    const [sLng, sLat] = coord;
                     const dist = haversineDistance(gcjLat, gcjLng, sLat, sLng);
                     if (dist < minDist) {
                         minDist = dist;
@@ -1040,9 +985,12 @@ async function restoreRouteSession() {
     _routeOverlay.style.display = 'flex';
     lockBodyScroll();
 
+    const startInput = _routeOverlay.querySelector('#route-start');
+    const endInput = _routeOverlay.querySelector('#route-end');
+
     // 1. 填入起终点
-    _routeOverlay.querySelector('#route-start').value = state.start;
-    _routeOverlay.querySelector('#route-end').value = state.end;
+    startInput.value = state.start;
+    endInput.value = state.end;
 
     // 2. 恢复时间模式与时间
     _routeArriveMode = state.arriveMode;

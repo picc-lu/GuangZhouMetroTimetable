@@ -31,19 +31,16 @@ function _collectAltStations(endName, excludeNames) {
     if (!target) return [];
     const [tLng, tLat] = target;
     const out = [];
-    for (const [name, coord] of Object.entries(STATION_COORDS)) {
+    for (const [name, [lng, lat]] of Object.entries(STATION_COORDS)) {
         if (name === endName || excludeNames.has(name)) continue;
         if (typeof isRouteEligibleStation === 'function') {
             const lines = (typeof STATION_INDEX !== 'undefined' && STATION_INDEX[name]) || [];
             if (!isRouteEligibleStation(name, lines)) continue;
         }
-        const [lng, lat] = coord;
         const dist = haversineDistance(tLat, tLng, lat, lng);
         if (dist <= 5000) out.push({station: name, dist});
     }
-    out.sort((a, b) => a.dist - b.dist);
-    const limitedOut = out.slice(0, 20);
-    return limitedOut;
+    return out.sort((a, b) => a.dist - b.dist).slice(0, 20);
 }
 
 /** 以同一起点、保守优先对周边站逐站规划，保留每站第一条结果 */
@@ -64,34 +61,31 @@ async function _computeAltPlans(startName, endName, departMin, onProgress) {
     // 控制每批并发数量，防止 iOS 卡死主线程
     const BATCH_SIZE = 2;
 
-    for (let i = 0; i < stations.length; i += BATCH_SIZE) {
+    for (let i = 0; i < total; i += BATCH_SIZE) {
         // 关键：每批开始前，强制等待 50ms，让浏览器有时间去渲染刚刚更新的按钮进度
         await new Promise(resolve => setTimeout(resolve, 50));
 
-        const batch = stations.slice(i, i + BATCH_SIZE);
-
-        const promises = batch.map(async (st) => {
+        const batchResults = await Promise.all(stations.slice(i, i + BATCH_SIZE).map(async (st) => {
             try {
                 const combo = _getValidStationCombos(startName, st.station);
-                if (combo.error || !combo.endCands || combo.endCands.length === 0) {
-                    return null;
-                }
+                if (combo.error || !combo.endCands || combo.endCands.length === 0) return null;
                 const endReal = combo.endCands[0].real;
 
                 const subR = await planRoutes(startReal, endReal, departMin,
-                    cfg.sortMode, cfg.maxTransferMin, cfg.avoidOutOfStation, false, null);
-                let results = (subR && subR.results) ? subR.results : [];
+                    'conservative', cfg.maxTransferMin, cfg.avoidOutOfStation, false, null);
+                let results = subR?.results || [];
 
                 if (results.length > 0) _applyWaitRatioToResults(results);
                 results = results.filter(x => !x._waitRatioInfeasible);
-
                 if (results.length === 0) return null;
 
+                const mappedStart = startReal !== startName ? `(${startReal})` : '';
+                const mappedEnd = endReal !== st.station ? `(${endReal})` : '';
                 results.forEach(item => {
                     item._realStart = startReal;
                     item._realEnd = endReal;
-                    item._mappedStart = startReal !== startName ? `(${startReal})` : '';
-                    item._mappedEnd = endReal !== st.station ? `(${endReal})` : '';
+                    item._mappedStart = mappedStart;
+                    item._mappedEnd = mappedEnd;
                 });
 
                 return {station: st.station, dist: st.dist, item: results[0]};
@@ -100,19 +94,15 @@ async function _computeAltPlans(startName, endName, departMin, onProgress) {
                 return null;
             } finally {
                 completed++;
-                if (typeof onProgress === 'function') {
-                    onProgress(completed, total);
-                }
+                if (typeof onProgress === 'function') onProgress(completed, total);
             }
-        });
+        }));
 
-        const batchResults = await Promise.all(promises);
         entries.push(...batchResults.filter(Boolean));
     }
 
     // 按照距离重新排序（因为分批计算会打乱顺序）
-    entries.sort((a, b) => a.dist - b.dist);
-    return entries;
+    return entries.sort((a, b) => a.dist - b.dist);
 }
 
 /** 空结果页入口：计算周边站方案并打开选点地图 */
@@ -124,24 +114,17 @@ async function _checkStartStationActive(startReal, departMin) {
     const cfg = _getRoutePlanningOptions();
 
     for (const line of lines) {
-        let targetStation = null;
-        for (const [stName, stLines] of Object.entries(STATION_INDEX)) {
-            if (stName !== startReal && stLines.includes(line)) {
-                targetStation = stName;
-                break;
-            }
-        }
+        const targetStation = Object.keys(STATION_INDEX)
+            .find(stName => stName !== startReal && STATION_INDEX[stName].includes(line));
         if (!targetStation) continue;
 
         const combo = _getValidStationCombos(startReal, targetStation);
         if (combo.error || !combo.endCands || combo.endCands.length === 0) continue;
 
-        const endReal = combo.endCands[0].real;
-        const subR = await planRoutes(startReal, endReal, departMin, 'time', cfg.maxTransferMin, cfg.avoidOutOfStation, false, null);
+        const subR = await planRoutes(startReal, combo.endCands[0].real, departMin,
+            'time', cfg.maxTransferMin, cfg.avoidOutOfStation, false, null);
 
-        if (subR && subR.results && subR.results.length > 0) {
-            return true;
-        }
+        if (subR?.results?.length > 0) return true;
     }
     return false;
 }
@@ -155,12 +138,16 @@ async function startAlternatePlan(startName, endName) {
     const btn = resultsEl.querySelector('#route-btn-alternate');
 
     const defaultLabel = `📍 在「${endName}」附近站点下车（地图选点）`;
-    if (btn) btn.textContent = defaultLabel;
+    const tip = msg => btn && typeof showTagTooltip === 'function' && showTagTooltip(btn, msg, 3000);
+    const resetBtn = () => {
+        if (!btn) return;
+        btn.textContent = defaultLabel;
+        btn.style.backgroundImage = '';
+    };
 
+    if (btn) btn.textContent = defaultLabel;
     _isAltPlanning = true;
-    if (btn) {
-        btn.textContent = '正在检查起点站运营状态…';
-    }
+    if (btn) btn.textContent = '正在检查起点站运营状态…';
 
     let permanentDisable = false;
 
@@ -169,18 +156,13 @@ async function startAlternatePlan(startName, endName) {
         const startReal = _resolveAltStart(startName);
 
         if (!startReal) {
-            if (btn && typeof showTagTooltip === 'function') {
-                showTagTooltip(btn, '无法解析起点站', 3000);
-            }
+            tip('无法解析起点站');
             permanentDisable = true;
             return;
         }
 
-        const isActive = await _checkStartStationActive(startReal, departMin);
-        if (!isActive) {
-            if (btn && typeof showTagTooltip === 'function') {
-                showTagTooltip(btn, '当前时刻起点站双向均已停止运营，无法规划', 3000);
-            }
+        if (!(await _checkStartStationActive(startReal, departMin))) {
+            tip('起点站已停止运营，无法规划');
             permanentDisable = true;
             return;
         }
@@ -199,17 +181,11 @@ async function startAlternatePlan(startName, endName) {
             void btn.offsetWidth;
         });
 
-        if (btn) {
-            btn.textContent = defaultLabel;
-            btn.style.backgroundImage = '';
-        }
-
+        resetBtn();
         _altState = { start: startName, end: endName, departMin, entries };
 
         if (entries.length === 0) {
-            if (btn && typeof showTagTooltip === 'function') {
-                showTagTooltip(btn, '周边暂无可到达终点', 3000);
-            }
+            tip('周边已无可到达终点');
             permanentDisable = true;
             return;
         }
@@ -221,17 +197,11 @@ async function startAlternatePlan(startName, endName) {
     } catch (e) {
         console.error('[替代方案] 计算失败：', e);
         permanentDisable = true;
-        if (btn) {
-            btn.textContent = defaultLabel;
-            btn.style.backgroundImage = '';
-        }
+        resetBtn();
     } finally {
         _isAltPlanning = false;
-        if (btn) {
-            btn.textContent = defaultLabel;
-            btn.style.backgroundImage = '';
-            btn.disabled = !!permanentDisable;
-        }
+        resetBtn();
+        if (btn) btn.disabled = !!permanentDisable;
     }
 }
 
@@ -255,12 +225,9 @@ function ensureAltPickerOverlay() {
     ov.querySelector('.alt-picker-confirm').addEventListener('click', () => {
         if (!_altState) return;
         const chosen = _altState.entries.filter(en => _altPickerSelected.has(en.station));
-        if (chosen.length === 0) return;
-        openAltResults(chosen);
+        if (chosen.length > 0) openAltResults(chosen);
     });
-    ov.addEventListener('click', (e) => {
-        if (e.target === ov) closeAltPicker();
-    });
+    ov.addEventListener('click', e => e.target === ov && closeAltPicker());
     return ov;
 }
 
@@ -269,13 +236,7 @@ async function openAltPicker() {
     _altPickerSelected = new Set();
     ov.querySelector('.alt-picker-confirm').disabled = true;
     ov.classList.add('show');
-
-    const titleEndEl = ov.querySelector('.alt-picker-end-name');
-    if (titleEndEl && _altState) {
-        titleEndEl.textContent = _altState.end;
-    }
-
-    ov.classList.add('show');
+    if (_altState) ov.querySelector('.alt-picker-end-name').textContent = _altState.end;
 
     await loadLeaflet();
     const canvas = ov.querySelector('#alt-picker-canvas');
@@ -350,15 +311,13 @@ async function openAltPicker() {
         // 提取选中逻辑，供地图圆圈和文本标签共同使用
         const toggleSelect = (e) => {
             if (e) L.DomEvent.stopPropagation(e);
-            if (_altPickerSelected.has(en.station)) _altPickerSelected.delete(en.station);
-            else _altPickerSelected.add(en.station);
 
-            const selected = _altPickerSelected.has(en.station);
+            const selected = !_altPickerSelected.has(en.station);
+            if (selected) _altPickerSelected.add(en.station);
+            else _altPickerSelected.delete(en.station);
+
             marker.setStyle({fillColor: selected ? '#2b7de9' : '#ffffff'});
-
-            const tipEl = marker.getTooltip() ? marker.getTooltip().getElement() : null;
-            if (tipEl) tipEl.classList.toggle('alt-selected', selected);
-
+            marker.getTooltip()?.getElement()?.classList.toggle('alt-selected', selected);
             ov.querySelector('.alt-picker-confirm').disabled = _altPickerSelected.size === 0;
         };
 
@@ -373,12 +332,11 @@ async function openAltPicker() {
         // 绑定文本点击
         marker.on('add', () => {
             const tipEl = marker.getTooltip()?.getElement();
-            if (tipEl) {
-                L.DomEvent.disableClickPropagation(tipEl);
-                tipEl.style.pointerEvents = 'auto'; // 允许鼠标事件
-                tipEl.style.cursor = 'pointer';     // 鼠标变小手
-                tipEl.addEventListener('click', toggleSelect); // 绑定点击
-            }
+            if (!tipEl) return;
+            L.DomEvent.disableClickPropagation(tipEl);
+            tipEl.style.pointerEvents = 'auto'; // 允许鼠标事件
+            tipEl.style.cursor = 'pointer';     // 鼠标变小手
+            tipEl.addEventListener('click', toggleSelect); // 绑定点击
         });
 
         marker.addTo(map);
