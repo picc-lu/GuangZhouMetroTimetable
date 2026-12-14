@@ -134,14 +134,13 @@ function saveRouteSession() {
     if (!startInput || !endInput || !startInput.value.trim() || !endInput.value.trim()) return;
 
     const isSystemTime = (_routeDepartMin === null);
-    // 借用 API 里的 getRouteDepartMin 获取当前的真实分钟数
     const actualDepartMin = isSystemTime ? getRouteDepartMin() : _routeDepartMin;
 
     const state = {
         start: startInput.value.trim(),
         end: endInput.value.trim(),
-        departMin: actualDepartMin, // 存具体时间
-        isSystemTime: isSystemTime, // 标记当时是不是“现在”模式
+        departMin: actualDepartMin,
+        isSystemTime: isSystemTime,
         arriveMode: _routeArriveMode,
         sortMode: _routeOverlay.querySelector('input[name="route-sort"]:checked')?.value || 'fastest',
         maxTransferChecked: _routeOverlay.querySelector('#route-max-transfer-check')?.checked,
@@ -149,7 +148,11 @@ function saveRouteSession() {
         avoidOutdoor: _routeOverlay.querySelector('#route-avoid-outdoor-check')?.checked,
         avoidCtrl: _routeOverlay.querySelector('#route-avoid-ctrl-check')?.checked,
         walkSpeed: _routeOverlay.querySelector('input[name="route-walk-speed"]:checked')?.value,
-        expandedCard: _routeOverlay.querySelector('.route-card.expanded')?.dataset.pathKey || null
+        expandedCard: _routeOverlay.querySelector('.route-card.expanded')?.dataset.pathKey || null,
+
+        // 新增：保存时刻 + 第一名耗时（分钟）
+        savedAt: Date.now(),
+        fastestDurationMin: getFastestRouteDurationMin()
     };
 
     try {
@@ -162,8 +165,13 @@ function popRouteSession() {
     try {
         const raw = localStorage.getItem(ROUTE_SESSION_KEY);
         if (!raw) return null;
-        localStorage.removeItem(ROUTE_SESSION_KEY); // 读取后即焚，防止反复提示
-        return JSON.parse(raw);
+        localStorage.removeItem(ROUTE_SESSION_KEY);
+        const state = JSON.parse(raw);
+
+        // 超过有效期（= 上次规划第一名耗时）则丢弃
+        if (isRouteSessionExpired(state)) return null;
+
+        return state;
     } catch (_) {
         return null;
     }
@@ -172,4 +180,48 @@ function popRouteSession() {
 // 清除状态（用户主动关闭弹窗时调用）
 function clearRouteSession() {
     localStorage.removeItem(ROUTE_SESSION_KEY);
+}
+
+// 获取当前规划结果中第一名的路径总耗时（分钟）
+// 获取不到时返回 null（此时不设置过期限制，按旧行为处理）
+function getFastestRouteDurationMin() {
+    // 1) 优先从规划结果缓存读取
+    //    如果项目里的全局变量名不同，请替换成实际的缓存变量
+    const cache = (typeof window !== 'undefined')
+        ? (window._lastRouteResults || window._routeResultsCache || null)
+        : null;
+    if (Array.isArray(cache) && cache.length > 0) {
+        const first = cache[0];
+        const sec = first.totalDurationSec ?? first.durationSec ?? first.totalTimeSec ?? first.totalTime;
+        if (typeof sec === 'number' && isFinite(sec) && sec > 0) return sec / 60;
+
+        const min = first.totalDurationMin ?? first.durationMin;
+        if (typeof min === 'number' && isFinite(min) && min > 0) return min;
+    }
+
+    // 2) 退而求其次：从第一张结果卡片的 data 属性读取
+    if (typeof _routeOverlay !== 'undefined' && _routeOverlay) {
+        const card = _routeOverlay.querySelector('.route-card');
+        if (card) {
+            const raw = card.dataset.durationMin || card.dataset.duration || '';
+            const v = parseFloat(raw);
+            if (isFinite(v) && v > 0) return v;
+        }
+    }
+    return null;
+}
+
+// 校验会话是否已超过有效期（有效期 = 上次规划第一名的路径耗时）
+function isRouteSessionExpired(state) {
+    if (!state) return true;
+
+    // 旧版本会话没有 savedAt / fastestDurationMin，视为不过期
+    if (typeof state.savedAt !== 'number' ||
+        typeof state.fastestDurationMin !== 'number' ||
+        !isFinite(state.fastestDurationMin) || state.fastestDurationMin <= 0) {
+        return false;
+    }
+
+    const elapsedMin = (Date.now() - state.savedAt) / 60000;
+    return elapsedMin > state.fastestDurationMin;
 }

@@ -726,6 +726,18 @@ function getRouteDepartMin() {
    弹窗打开 / 关闭 / 元信息
    ========================================== */
 async function openRoutePlanner() {
+    // 1. 移除首页的"存在意外关闭的路径规划"恢复提示
+    const restorePrompt = document.getElementById('restore-prompt');
+    if (restorePrompt) {
+        restorePrompt.remove();
+    }
+
+    // 2. 清空意外关闭的会话缓存，避免用户下次刷新页面时再次弹出
+    if (typeof clearRouteSession === 'function') {
+        clearRouteSession();
+    }
+
+    // 3. 正常打开弹窗
     ensureRouteOverlay();
     _routeOverlay.style.display = 'flex';
     lockBodyScroll();
@@ -921,10 +933,19 @@ function getNearestStationForRoute() {
 }
 
 onDomReady(() => {
-    const pendingSession = localStorage.getItem('gz_route_session_state');
-    if (pendingSession) {
-        showRestorePrompt();
+    const raw = localStorage.getItem('gz_route_session_state');
+    if (!raw) return;
+
+    let state = null;
+    try { state = JSON.parse(raw); } catch (_) {}
+
+    // 有效期 = 上次规划第一名的路径耗时；超过则直接丢弃，不再提示恢复
+    if (!state || (typeof isRouteSessionExpired === 'function' && isRouteSessionExpired(state))) {
+        localStorage.removeItem('gz_route_session_state');
+        return;
     }
+
+    showRestorePrompt();
 });
 
 function showRestorePrompt() {
