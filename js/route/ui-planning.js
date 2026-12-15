@@ -2,14 +2,24 @@
 
 // ====== 临近站点映射表 ======
 const NEARBY_STATION_MAP = {
-    '流花': '越秀公园', '越秀公园': '流花',
-    '乐嘉路': '飞翔公园', '飞翔公园': '乐嘉路',
-    '石牌桥': '体育中心', '体育中心': '石牌桥',
-    '广州塔': '赤岗塔', '赤岗塔': '广州塔',
-    '中大': '中大南门', '中大南门': '中大',
-    '石溪': '工业大道南', '工业大道南': '石溪',
-    '花城广场北': '体育西路', '体育西路': '花城广场北',
+    '流花': ['越秀公园'], '越秀公园': ['流花'],
+    '乐嘉路': ['飞翔公园'], '飞翔公园': ['乐嘉路'],
+    '石牌桥': ['体育中心'], '体育中心': ['石牌桥'],
+    '广州塔': ['赤岗塔'], '赤岗塔': ['广州塔'],
+    '中大': ['中大南门'], '中大南门': ['中大'],
+    '石溪': ['工业大道南'], '工业大道南': ['石溪'],
+    '花城广场北': ['体育西路', '黄埔大道'], '体育西路': ['花城广场北', '天河南'], '黄埔大道': ['花城广场北'],
+    '天河南': ['体育西路'],
+    '珠江新城': ['花城大道'], '花城大道': ['珠江新城']
 };
+
+/** 取某站点的临近站别名列表（统一成数组，兼容旧的单值写法） */
+function getNearbyAliases(stationName) {
+    if (typeof NEARBY_STATION_MAP === 'undefined' || !stationName) return [];
+    const val = NEARBY_STATION_MAP[stationName];
+    if (!val) return [];
+    return Array.isArray(val) ? val : [val];
+}
 
 // ========== 检测未收录站点 ==========
 let _outdatedStationsCache = null; // 缓存结果
@@ -583,6 +593,10 @@ async function _executePlanningPipeline(start, end, resultsEl) {
                             const actualFrom = getMappedStationName(seg.fromStation, seg.fullLine);
                             const actualTo = getMappedStationName(seg.toStation, seg.fullLine);
                             let fSeg = await fetchRouteFare(actualFrom, actualTo);
+                            // APM 为独立票制，票价表中无记录，按单一票价 2 元兜底
+                            if (fSeg == null && seg.fullLine === 'APM') {
+                                fSeg = (typeof APM_FIXED_FARE === 'number') ? APM_FIXED_FARE : 2;
+                            }
                             if (fSeg != null) {
                                 totalFare += fSeg;
                                 validFare = true;
@@ -680,14 +694,18 @@ function _getRoutePlanningOptions() {
  * 处理临近站映射，构建合法的起终点组合
  */
 function _getValidStationCombos(start, end) {
-    const isMutualNearby = NEARBY_STATION_MAP[start] === end || NEARBY_STATION_MAP[end] === start;
+    const startAliases = getNearbyAliases(start);
+    const endAliases = getNearbyAliases(end);
+    const isMutualNearby = startAliases.includes(end) || endAliases.includes(start);
 
     const startCands = [];
     const startIsValid = !!resolveGraphStationNode(start, 'start');
     if (startIsValid) startCands.push({input: start, real: start});
-    if ((!isMutualNearby || !startIsValid) && NEARBY_STATION_MAP[start]) {
-        const alias = NEARBY_STATION_MAP[start];
-        if (alias !== start && resolveGraphStationNode(alias, 'start')) {
+    if (!isMutualNearby || !startIsValid) {
+        for (const alias of startAliases) {
+            if (alias === start) continue;
+            if (!resolveGraphStationNode(alias, 'start')) continue;
+            if (startCands.some(c => c.real === alias)) continue;
             startCands.push({input: start, real: alias});
         }
     }
@@ -695,9 +713,11 @@ function _getValidStationCombos(start, end) {
     const endCands = [];
     const endIsValid = !!resolveGraphStationNode(end, 'end');
     if (endIsValid) endCands.push({input: end, real: end});
-    if ((!isMutualNearby || !endIsValid) && NEARBY_STATION_MAP[end]) {
-        const alias = NEARBY_STATION_MAP[end];
-        if (alias !== end && resolveGraphStationNode(alias, 'end')) {
+    if (!isMutualNearby || !endIsValid) {
+        for (const alias of endAliases) {
+            if (alias === end) continue;
+            if (!resolveGraphStationNode(alias, 'end')) continue;
+            if (endCands.some(c => c.real === alias)) continue;
             endCands.push({input: end, real: alias});
         }
     }

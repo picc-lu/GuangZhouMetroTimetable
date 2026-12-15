@@ -37,3 +37,6 @@ const HARDCODED_COLORS = {
 };
 
 const RETRY_TIMES = 3;
+
+// APM 为独立票制，单一票价 2 元；官方票价表中不含 APM 站点，需单独兜底
+const APM_FIXED_FARE = 2;

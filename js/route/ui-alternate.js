@@ -19,8 +19,12 @@ function _resolveAltStart(startName) {
     if (typeof resolveGraphStationNode === 'function' && resolveGraphStationNode(startName, 'start')) {
         return startName;
     }
-    const alias = (typeof NEARBY_STATION_MAP !== 'undefined') ? NEARBY_STATION_MAP[startName] : null;
-    if (alias && alias !== startName && resolveGraphStationNode(alias, 'start')) return alias;
+    const aliases = (typeof getNearbyAliases === 'function')
+        ? getNearbyAliases(startName)
+        : ((typeof NEARBY_STATION_MAP !== 'undefined' && NEARBY_STATION_MAP[startName]) || []);
+    for (const alias of aliases) {
+        if (alias && alias !== startName && resolveGraphStationNode(alias, 'start')) return alias;
+    }
     return null;
 }
 

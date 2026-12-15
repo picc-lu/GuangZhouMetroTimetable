@@ -1,7 +1,15 @@
 {
   "description": "type: 新增 / 修复 / 优化 / 调整",
-  "current": "1.2.24",
+  "current": "1.2.24a",
   "entries": [
+    {
+      "version": "1.2.24a",
+      "date": "2026-12-16",
+      "items": [
+        {"type": "调整", "text": "增加临近站点映射"},
+        {"type": "修复", "text": "起点和终点都是APM站点时，没有显示票价的问题"}
+      ]
+    },
     {
       "version": "1.2.24",
       "date": "2026-12-14",

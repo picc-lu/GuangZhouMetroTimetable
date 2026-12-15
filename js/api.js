@@ -433,10 +433,12 @@ async function fetchRouteFare(startStation, endStation) {
     }
     // ==============================================
 
-    // 尝试查询临近站（原有逻辑保留，但适配新的候选数组）
+    // 尝试查询临近站（映射表值为数组，逐个别名尝试）
     if (typeof NEARBY_STATION_MAP !== 'undefined') {
-        const mappedEnd = NEARBY_STATION_MAP[endStation];
-        if (mappedEnd) {
+        const toAliasList = (v) => !v ? [] : (Array.isArray(v) ? v : [v]);
+
+        for (const mappedEnd of toAliasList(NEARBY_STATION_MAP[endStation])) {
+            if (!mappedEnd) continue;
             const mappedEndCands = generateCandidates(mappedEnd);
             for (const s of startCands) {
                 for (const e of mappedEndCands) {
@@ -446,8 +448,8 @@ async function fetchRouteFare(startStation, endStation) {
             }
         }
 
-        const mappedStart = NEARBY_STATION_MAP[startStation];
-        if (mappedStart) {
+        for (const mappedStart of toAliasList(NEARBY_STATION_MAP[startStation])) {
+            if (!mappedStart) continue;
             const mappedStartCands = generateCandidates(mappedStart);
             for (const s of mappedStartCands) {
                 for (const e of endCands) {
