@@ -1,7 +1,15 @@
 {
   "description": "type: 新增 / 修复 / 优化 / 调整",
-  "current": "1.2.24a",
+  "current": "1.2.25",
   "entries": [
+    {
+      "version": "1.2.25",
+      "date": "2026-12-20",
+      "items": [
+        {"type": "调整", "text": "改为优先查询官方首末班车数据"},
+        {"type": "调整", "text": "新票价更改时间"}
+      ]
+    },
     {
       "version": "1.2.24a",
       "date": "2026-12-16",

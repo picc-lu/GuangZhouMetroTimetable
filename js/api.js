@@ -72,7 +72,22 @@ async function fetchLineStations() {
     }
 }
 
-/** 第二步：获取各站运营时间 */
+/** 判断站点在 lineDirectionTime 中是否已有可用数据 */
+function stationHasServiceData(station) {
+    for (const [line, stations] of Object.entries(LINE_STATIONS)) {
+        if (!stations.includes(station)) continue;
+        const d = lineDirectionTime[line]?.[station];
+        if (!d) continue;
+        if (line === '11号线') {
+            if (d.upFull || d.upTerminal || d.downFull || d.downTerminal) return true;
+        } else {
+            if ((d.up && d.up.length > 0) || (d.down && d.down.length > 0)) return true;
+        }
+    }
+    return false;
+}
+
+/** 第二步：获取各站运营时间（官方优先，失败回退本地 daily-times.json） */
 async function fetchServiceTimes(stationsToFetch = null) {
     const allStationsSet = new Set();
     Object.values(LINE_STATIONS).forEach(stations => stations.forEach(s => allStationsSet.add(s)));
@@ -80,95 +95,17 @@ async function fetchServiceTimes(stationsToFetch = null) {
     const isRetry = Array.isArray(stationsToFetch);
     if (isRetry) {
         _autoRetryCount++;
+        failedStations = [];   // 重试开始先清空，避免与历史失败站点重复
     } else {
         _autoRetryCount = 0;
-        failedStations = [];   // 新一轮全量抓取，清空上次的失败记录
+        failedStations = [];
     }
+
     const uniqueStations = isRetry
         ? stationsToFetch.filter(s => allStationsSet.has(s))
         : Array.from(allStationsSet);
     const total = uniqueStations.length;
     if (total === 0) return;
-
-    // 核心新增：优先尝试获取全局预缓存数据
-    if (!isRetry) {
-        try {
-            updateLoadingMessage('正在获取今日全量运营数据包...');
-
-            // 动态判断环境：Toy 环境从 GitHub 拉取，其他环境用相对路径
-            let dailyTimesUrl = './data/daily-times.json';
-
-            if (typeof IS_TOY_ENV !== 'undefined' && IS_TOY_ENV) {
-                dailyTimesUrl = `${GITHUB_PAGES_BASE_URL}/data/daily-times.json`;
-            }
-
-            // 防止浏览器缓存
-            const resp = await fetch(`${dailyTimesUrl}?t=${new Date().getTime()}`);
-            if (resp.ok) {
-                const bundle = await resp.json();
-                // 如果数据包的日期和今天一致
-                const serviceDate = getServiceDate();
-                if (bundle.serviceDate === serviceDate || serviceDate === new Date().toISOString().split('T')[0]) {
-                    const allRecords = [];
-                    for (const st of uniqueStations) {
-                        if (bundle.records[st]) {
-                            // 遍历每条记录，对字符串字段重新执行一遍清洗
-                            bundle.records[st].forEach(rec => {
-                                const normalized = {};
-                                for (let [key, value] of Object.entries(rec)) {
-                                    if (typeof value === 'string') {
-                                        normalized[key] = normalizeLineName(value);
-                                    } else {
-                                        normalized[key] = value;
-                                    }
-                                }
-                                allRecords.push(normalized);
-                            });
-                        }
-                    }
-
-                    rawServiceRecords = allRecords;
-                    parseTimeRecords(rawServiceRecords, { skipRender: true });
-                    await saveDataToCache(LINE_STATIONS, rawServiceRecords, []);
-                    scheduleRender();          // <-- 智能增量：有 DOM 就 patch，没 DOM 才重建
-                    finishLoadingMessage();
-
-                    // 找出没有数据的站点，静默向官方补发请求
-                    const missing = uniqueStations.filter(st => {
-                        let hasAnyData = false;
-                        for (const [line, stations] of Object.entries(LINE_STATIONS)) {
-                            if (!stations.includes(st)) continue;
-                            const d = lineDirectionTime[line]?.[st];
-                            if (!d) continue;
-
-                            if (line === '11号线') {
-                                if (d.upFull || d.upTerminal || d.downFull || d.downTerminal) {
-                                    hasAnyData = true;
-                                    break;
-                                }
-                            } else {
-                                if ((d.up && d.up.length > 0) || (d.down && d.down.length > 0)) {
-                                    hasAnyData = true;
-                                    break;
-                                }
-                            }
-                        }
-                        return !hasAnyData;
-                    });
-                    if (missing.length > 0 && missing.length < 30) {
-                        console.log('[补抓] 发现少量缺失站点，尝试向官方请求补充...', missing);
-                        await fetchServiceTimes(missing);
-                        // fetchServiceTimes 内部（重试模式）最后会调用 finishLoadingMessage()
-                    } else {
-                        finishLoadingMessage();
-                    }
-                    return;
-                }
-            }
-        } catch (e) {
-            console.warn('全量数据包不可用，回退到独立请求...', e);
-        }
-    }
 
     updateLoadingMessage(`正在获取最新运营首末时间... 0/${total}`);
 
@@ -196,11 +133,7 @@ async function fetchServiceTimes(stationsToFetch = null) {
         }
     }
 
-    // ====== 增量解析缓冲 ======
-    // 每个批次只解析"新到达"的记录，避免每次全量重新解析 O(n²)
     const batchRecords = [];
-    // 是否是本次 fetchServiceTimes 第一次解析
-    // 重试模式：lineDirectionTime 已有数据，直接从"增量模式"开始
     let hasParsedOnce = isRetry;
 
     function flushBatch() {
@@ -213,11 +146,60 @@ async function fetchServiceTimes(stationsToFetch = null) {
         batchRecords.length = 0;
     }
 
+    /** 本地 daily-times.json 回退：只补齐传入的失败站点 */
+    async function applyLocalDailyTimesFallback(stations, appendMode) {
+        try {
+            let dailyTimesUrl = './data/daily-times.json';
+            if (typeof IS_TOY_ENV !== 'undefined' && IS_TOY_ENV) {
+                dailyTimesUrl = `${GITHUB_PAGES_BASE_URL}/data/daily-times.json`;
+            }
+
+            const resp = await fetch(`${dailyTimesUrl}?t=${Date.now()}`);
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const bundle = await resp.json();
+            if (!bundle || !bundle.records) throw new Error('本地数据格式错误');
+
+            const serviceDate = getServiceDate();
+            const today = new Date().toISOString().split('T')[0];
+            if (bundle.serviceDate !== serviceDate && bundle.serviceDate !== today) {
+                throw new Error(`本地数据日期(${bundle.serviceDate})不匹配当前运营日(${serviceDate})`);
+            }
+
+            const records = [];
+            for (const st of stations) {
+                const list = bundle.records[st];
+                if (!list) continue;
+                list.forEach(rec => {
+                    const normalized = {};
+                    for (const [key, value] of Object.entries(rec)) {
+                        normalized[key] = typeof value === 'string'
+                            ? normalizeString(value)
+                            : value;
+                    }
+                    records.push(normalized);
+                });
+            }
+            if (records.length === 0) {
+                console.warn('[本地回退] daily-times.json 中没有可用记录');
+                return false;
+            }
+
+            for (const rec of records) rawServiceRecords.push(rec);
+            parseTimeRecords(records, { skipRender: true, append: appendMode });
+            hasParsedOnce = true;
+            return true;
+        } catch (e) {
+            console.warn('[本地回退] 加载 daily-times.json 失败：', e);
+            return false;
+        }
+    }
+
     const tasks = uniqueStations.map(station => async () => {
         const encodedStation = encodeURIComponent(station);
         const url = `${serviceTimeUrl}/${encodedStation}`;
         try {
-            const data = await requestWithRetry(url, { method: 'POST' }, 1, 1000);
+            // 官方优先：2 次机会、单次 4s 超时，避免瞬时抖动误判失败
+            const data = await requestWithRetry(url, { method: 'POST' }, 2, 4000);
             const records = data.businessObject || [];
             records.forEach(rec => {
                 const normalized = {};
@@ -229,7 +211,7 @@ async function fetchServiceTimes(stationsToFetch = null) {
                     }
                 }
                 rawServiceRecords.push(normalized);
-                batchRecords.push(normalized);   // 只把这批记录交给解析器
+                batchRecords.push(normalized);
             });
         } catch (err) {
             console.warn(`获取站点 ${station} 失败:`, err);
@@ -259,23 +241,41 @@ async function fetchServiceTimes(stationsToFetch = null) {
     }
 
     await runTasks(tasks, concurrency);
-
-    // 处理最后不足一个批次的残留记录
     flushBatch();
     scheduleRender();
 
+    // ====== 判定官方接口是否整体失败 ======
+    const failedCount = failedStations.length;
+    const successCount = total - failedCount;
+    const officialFailed = successCount === 0 || (total >= 10 && successCount / total < 0.2);
+
+    if (officialFailed && failedStations.length > 0) {
+        console.warn(`[官方接口] 本次成功 ${successCount}/${total}，判定查询失败，尝试本地 daily-times.json 回退`);
+        const fallbackTargets = failedStations.slice();
+        const fallbackOk = await applyLocalDailyTimesFallback(fallbackTargets, hasParsedOnce);
+
+        if (fallbackOk) {
+            // 回退后重新检查：已有数据的站点不再算失败
+            failedStations = failedStations.filter(st => !stationHasServiceData(st));
+            await saveDataToCache(LINE_STATIONS, rawServiceRecords, failedStations);
+            scheduleRender();
+            finishLoadingMessage();
+            updateFetchErrorBadge();
+            return;
+        }
+    }
+
     // ====== 缓存保存策略：保存成功部分 + 失败站点列表 ======
-    // 下次启动时优先用部分数据渲染，再后台重试失败站点
     if (rawServiceRecords.length > 0) {
         await saveDataToCache(LINE_STATIONS, rawServiceRecords, failedStations);
     } else {
         console.warn('[缓存] 无任何成功记录，跳过保存');
     }
 
-    // 自动重试失败站点
-    if (failedStations.length > 0 && _autoRetryCount < AUTO_RETRY_MAX) {
+    // 自动重试失败站点（官方未判定整体失败时保留原逻辑）
+    if (!officialFailed && failedStations.length > 0 && _autoRetryCount < AUTO_RETRY_MAX) {
         const toRetry = failedStations.slice();
-        failedStations = [];   // 清空，递归里只有真正失败的才会重新 push
+        failedStations = [];
         console.log(`[自动重试] 第 ${_autoRetryCount + 1} 次自动重试，失败站点：${toRetry.length} 个`);
         await new Promise(r => setTimeout(r, 1000));
         await fetchServiceTimes(toRetry);
@@ -283,8 +283,6 @@ async function fetchServiceTimes(stationsToFetch = null) {
     }
 
     finishLoadingMessage();
-
-    // 更新失败徽章
     updateFetchErrorBadge();
 }
 
@@ -319,13 +317,13 @@ function updateFetchErrorBadge() {
 // ========== 票价查询（官方 API） ==========
 
 // 票价表切换时间点：2026-12-28 05:00（本地时间）
-const FARES_SWITCH_TIME = new Date(2026, 11, 28, 5, 0, 0).getTime();
+const FARES_SWITCH_TIME = new Date(2026, 11, 30, 12, 0, 0).getTime();
 const FARES_DEFAULT_URL = './data/fares.json';
-const FARES_20261228_URL = './data/fares_20261228.json';
+const FARES_20261230_URL = './data/fares_20261230.json';
 
 /** 根据当前时间选择票价表文件 */
 function getFaresUrl() {
-    return Date.now() >= FARES_SWITCH_TIME ? FARES_20261228_URL : FARES_DEFAULT_URL;
+    return Date.now() >= FARES_SWITCH_TIME ? FARES_20261230_URL : FARES_DEFAULT_URL;
 }
 
 let _localFaresData = null;
