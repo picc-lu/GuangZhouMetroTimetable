@@ -10,7 +10,7 @@
   <a href="https://picc-lu.github.io/GuangZhouMetroTimetable/"><img alt="在线访问" src="https://img.shields.io/badge/在线访问-picc--lu.github.io-c5192d?style=flat-square"></a>
   <img alt="PWA" src="https://img.shields.io/badge/PWA-可安装-5a0fc8?style=flat-square">
   <img alt="无构建" src="https://img.shields.io/badge/构建-无需构建-2e7d32?style=flat-square">
-  <img alt="License" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
+  <img alt="License" src="https://img.shields.io/badge/license-MITNC-blue?style=flat-square">
 </p>
 
 ---
@@ -132,31 +132,7 @@ npx serve -p 8080
 
 ## 📄 许可证
 
-本项目基于 **MIT License** 开源。
-
-```text
-MIT License
-
-Copyright (c) 2026 AB君小子
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
+本项目基于 **[`MITNC License（MIT + NO CLAUDE）`](LICENSE)** 源码可用协议发布。
 
 地铁运营数据版权归广州地铁所有。
 ```
