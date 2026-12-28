@@ -229,10 +229,14 @@ function getStationCoordWithFallback(stName) {
 async function fetchLineGeoJSON(lineName) {
     if (_geojsonCache[lineName] !== undefined) return _geojsonCache[lineName];
 
-    let filesToTry = [`${lineName}.json`];
+    let filesToTry = [`${resolvePolylineFile(lineName)}.json`];
 
-    // 兼容 12 号线东西段拆分
-    if (lineName === '12号线') filesToTry = ['12号线西.json', '12号线东.json'];
+    // 兼容 12 号线东西段拆分：2026-12-30 12:00 起改用全线 12号线.json
+    if (lineName === '12号线') {
+        filesToTry = useNewPolyline()
+            ? ['12号线.json']
+            : ['12号线西.json', '12号线东.json'];
+    }
 
     // 【核心修复】合并 3号线 与 3号线北 的数据，防止北段渲染成直线
     if (lineName === '3号线') filesToTry = ['3号线北.json', '3号线.json'];

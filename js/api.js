@@ -150,9 +150,6 @@ async function fetchServiceTimes(stationsToFetch = null) {
     async function applyLocalDailyTimesFallback(stations, appendMode) {
         try {
             let dailyTimesUrl = './data/daily-times.json';
-            if (typeof IS_TOY_ENV !== 'undefined' && IS_TOY_ENV) {
-                dailyTimesUrl = `${GITHUB_PAGES_BASE_URL}/data/daily-times.json`;
-            }
 
             const resp = await fetch(`${dailyTimesUrl}?t=${Date.now()}`);
             if (!resp.ok) throw new Error(`HTTP ${resp.status}`);

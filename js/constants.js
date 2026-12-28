@@ -1,5 +1,3 @@
-const GITHUB_PAGES_BASE_URL = 'https://picc-lu.github.io/GuangZhouMetroTimetable';
-
 // 硬编码线路颜色（与原有 广州地铁线路各站.js 中的颜色一致）
 const HARDCODED_COLORS = {
     "APM": "#00b5e6",
@@ -19,6 +17,7 @@ const HARDCODED_COLORS = {
     "12号线西": "#435428",
     "12号线东": "#435428",
     "13号线": "#8e8c13",
+    "13号线新": "#8e8c13",
     "14号线": "#792720",
     "14号线支线": "#792720",
     "14号线(知识城)": "#792720",
@@ -40,3 +39,23 @@ const RETRY_TIMES = 3;
 
 // APM 为独立票制，单一票价 2 元；官方票价表中不含 APM 站点，需单独兜底
 const APM_FIXED_FARE = 2;
+
+// ============================================================
+// 12 / 13 号线折线数据切换：2026-12-30 12:00 起启用新线形文件
+//   新：12号线.json（浔峰岗↔大学城南 全线）、13号线新.json（鸦岗↔新沙 全线）
+//   旧：12号线西.json、12号线东.json、13号线.json（该时刻起不再使用）
+// 逻辑线路名保持不变，以复用线路配色、站点顺序与首末班车时刻数据
+// ============================================================
+const POLYLINE_SWITCH_TIME = new Date(2026, 11, 30, 12, 0, 0).getTime();
+
+function useNewPolyline() {
+    return Date.now() >= POLYLINE_SWITCH_TIME;
+}
+
+/** 逻辑线路名 -> 折线文件名（不含 .json） */
+function resolvePolylineFile(lineName) {
+    if (!useNewPolyline()) return lineName;
+    if (lineName === '12号线' || lineName === '12号线西'||lineName === '12号线东') return '12号线';
+    if (lineName === '13号线' || lineName === '13号线新') return '13号线新';
+    return lineName;
+}

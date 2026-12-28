@@ -1,4 +1,4 @@
-const TOPO_FILES = [
+let TOPO_FILES = [
     '1号线', '2号线', '3号线', '3号线北', '4号线', '5号线', '6号线', '7号线', '8号线', '9号线', '10号线', '11号线', '12号线东', '12号线西', '13号线', '14号线(知识城)', '14号线', '18号线', '21号线', '22号线', '佛山2号线', '佛山3号线', '南海有轨1号线', '广佛线', '海珠有轨1号线', '黄埔有轨1号线', '黄埔有轨2号线', 'APM'
 ];
 
@@ -8,26 +8,26 @@ const TOPO_FILES = [
 function getTopoColors() {
     const dark = typeof isDarkMode === 'function' && isDarkMode();
     return {
-        mapBg:               dark ? '#0f172a' : '#f8fafc',
-        bannerBg:            dark ? 'rgba(15,23,42,0.75)' : 'rgba(255,255,255,0.5)',
-        bannerShadow:        dark ? '0 1px 10px rgba(0,0,0,0.5)' : '0 1px 10px rgba(0,0,0,0.08)',
-        panelBg:             dark ? 'rgba(30,41,59,0.9)' : 'rgba(255,255,255,0.9)',
-        panelShadow:         dark ? '0 2px 8px rgba(0,0,0,0.5)' : '0 2px 6px rgba(0,0,0,0.1)',
-        panelText:           dark ? '#cbd5e1' : '#475569',
-        titleText:           dark ? '#e2e8f0' : '#1e293b',
-        btnBg:               dark ? '#1e293b' : '#ffffff',
-        btnText:             dark ? '#e2e8f0' : '#1e293b',
-        btnShadow:           dark ? 'rgba(0,0,0,0.5)' : 'rgba(0,0,0,0.15)',
-        btnPrimaryBg:        '#3b82f6',
-        btnPrimaryText:      '#ffffff',
-        btnPrimaryShadow:    dark ? '0 4px 12px rgba(59,130,246,0.5)' : '0 4px 12px rgba(59,130,246,0.4)',
-        stationTextActive:   dark ? '#e2e8f0' : '#1e293b',
+        mapBg: dark ? '#0f172a' : '#f8fafc',
+        bannerBg: dark ? 'rgba(15,23,42,0.75)' : 'rgba(255,255,255,0.5)',
+        bannerShadow: dark ? '0 1px 10px rgba(0,0,0,0.5)' : '0 1px 10px rgba(0,0,0,0.08)',
+        panelBg: dark ? 'rgba(30,41,59,0.9)' : 'rgba(255,255,255,0.9)',
+        panelShadow: dark ? '0 2px 8px rgba(0,0,0,0.5)' : '0 2px 6px rgba(0,0,0,0.1)',
+        panelText: dark ? '#cbd5e1' : '#475569',
+        titleText: dark ? '#e2e8f0' : '#1e293b',
+        btnBg: dark ? '#1e293b' : '#ffffff',
+        btnText: dark ? '#e2e8f0' : '#1e293b',
+        btnShadow: dark ? 'rgba(0,0,0,0.5)' : 'rgba(0,0,0,0.15)',
+        btnPrimaryBg: '#3b82f6',
+        btnPrimaryText: '#ffffff',
+        btnPrimaryShadow: dark ? '0 4px 12px rgba(59,130,246,0.5)' : '0 4px 12px rgba(59,130,246,0.4)',
+        stationTextActive: dark ? '#e2e8f0' : '#1e293b',
         stationTextInactive: dark ? '#94a3b8' : '#64748b',
-        textStroke:          dark ? '#0f172a' : '#ffffff',
-        circleStroke:        dark ? '#0f172a' : '#ffffff',
-        lineInactive:        dark ? '#334155' : '#e2e8f0',
-        stationInactive:     dark ? '#475569' : '#cbd5e1',
-        mixGray:             dark ? [71, 85, 105] : [203, 213, 225],
+        textStroke: dark ? '#0f172a' : '#ffffff',
+        circleStroke: dark ? '#0f172a' : '#ffffff',
+        lineInactive: dark ? '#334155' : '#e2e8f0',
+        stationInactive: dark ? '#475569' : '#cbd5e1',
+        mixGray: dark ? [71, 85, 105] : [203, 213, 225],
     };
 }
 
@@ -217,9 +217,15 @@ function updateTopoTimeDisplay() {
 }
 
 async function loadTopoData() {
+    // 2026-12-30 12:00 起：东西段逻辑名统一指向全线文件，13号线改用新线形（resolvePolylineFile 处理）
+    if (useNewPolyline()) {
+        const toRemove = ["12号线西", "12号线东"];
+        TOPO_FILES = TOPO_FILES.filter(item => !toRemove.includes(item));
+        TOPO_FILES.push("12号线");
+    }
     const promises = TOPO_FILES.map(async (line) => {
         try {
-            const res = await fetch(`./data/polyline/${line}.json`);
+            const res = await fetch(`./data/polyline/${resolvePolylineFile(line)}.json`);
             if (!res.ok) throw new Error('Not found');
             return {line, data: await res.json()};
         } catch (e) {
@@ -302,6 +308,7 @@ function getCircleHtml(colors, isTransfer, strokeColor = '#ffffff') {
     html += `<circle cx="0" cy="0" r="8" fill="none" stroke="${strokeColor}" stroke-width="2.5" />`;
     return html;
 }
+
 function renderTopo(svg) {
     svg.innerHTML = '';
     const C = getTopoColors();
@@ -468,7 +475,11 @@ function renderTopo(svg) {
             for (const ia of candA) {
                 for (const ib of candB) {
                     const gap = Math.abs(ia - ib);
-                    if (gap < bestGap) { bestGap = gap; idxA = ia; idxB = ib; }
+                    if (gap < bestGap) {
+                        bestGap = gap;
+                        idxA = ia;
+                        idxB = ib;
+                    }
                 }
             }
 
@@ -669,6 +680,7 @@ function mixColor(hex, percent, grayBase) {
     b = Math.round(b * (1 - p) + gray[2] * p);
     return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
 }
+
 function applyTopoTransform() {
     const wrap = document.getElementById('topo-canvas-wrap');
 

@@ -568,9 +568,19 @@ async function _executePlanningPipeline(start, end, resultsEl) {
                     }
                 }
 
-                // 👇 3. 需要强制拆分，或者查不到总价时的兜底分段计算
-                const INDEPENDENT_FARE_LINES = ['APM', 'TNH1', '南海有轨1号线', '海珠有轨1号线', '黄埔有轨1号线', '黄埔有轨2号线'];
-                const hasIndependentLine = segs.some(s => INDEPENDENT_FARE_LINES.includes(s.fullLine));
+                // 3. 需要强制拆分，或者查不到总价时的兜底分段计算
+                const INDEPENDENT_FARE_LINES = ['APM', '海珠有轨1号线', '海珠有轨', '黄埔有轨1号线', '黄埔有轨2号线'];
+                // 南海有轨1号线(TNH1) 已并入线网联程票制（如 广州塔→林岳北=6 元已含有轨段），
+                // 仅当其与广佛线在礌岗直接换乘（需出闸）时才按独立票制拆分计费
+                const isIndependentSeg = (seg, idx) => {
+                    if (INDEPENDENT_FARE_LINES.includes(seg.fullLine)) return true;
+                    if (seg.fullLine === 'TNH1' || seg.fullLine === '南海有轨1号线') {
+                        const prev = segs[idx - 1], next = segs[idx + 1];
+                        return (prev && prev.fullLine === '广佛线') || (next && next.fullLine === '广佛线');
+                    }
+                    return false;
+                };
+                const hasIndependentLine = segs.some((s, i) => isIndependentSeg(s, i));
 
                 if (!hasIndependentLine) {
                     const fare = await fetchRouteFare(item._realStart, item._realEnd);
@@ -580,8 +590,9 @@ async function _executePlanningPipeline(start, end, resultsEl) {
                     let segmentStart = item._realStart;
                     let validFare = false; // 标记是否至少查到了一段票价
 
-                    for (const seg of segs) {
-                        if (INDEPENDENT_FARE_LINES.includes(seg.fullLine)) {
+                    for (let si = 0; si < segs.length; si++) {
+                        const seg = segs[si];
+                        if (isIndependentSeg(seg, si)) {
                             if (segmentStart !== seg.fromStation) {
                                 const f1 = await fetchRouteFare(segmentStart, seg.fromStation);
                                 if (f1 != null) {
