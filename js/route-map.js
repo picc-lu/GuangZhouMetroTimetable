@@ -237,7 +237,11 @@ async function fetchLineGeoJSON(lineName) {
             ? ['12号线.json']
             : ['12号线西.json', '12号线东.json'];
     }
-
+    if (lineName === '13号线') {
+        filesToTry = useNewPolyline()
+            ? ['13号线新.json']
+            : ['13号线.json'];
+    }
     // 【核心修复】合并 3号线 与 3号线北 的数据，防止北段渲染成直线
     if (lineName === '3号线') filesToTry = ['3号线北.json', '3号线.json'];
     if (lineName === '3号线北') filesToTry = ['3号线北.json', '3号线.json'];

@@ -1,5 +1,5 @@
 let TOPO_FILES = [
-    '1号线', '2号线', '3号线', '3号线北', '4号线', '5号线', '6号线', '7号线', '8号线', '9号线', '10号线', '11号线', '12号线东', '12号线西', '13号线', '14号线(知识城)', '14号线', '18号线', '21号线', '22号线', '佛山2号线', '佛山3号线', '南海有轨1号线', '广佛线', '海珠有轨1号线', '黄埔有轨1号线', '黄埔有轨2号线', 'APM'
+    '1号线', '2号线', '3号线', '3号线北', '4号线', '5号线', '6号线', '7号线', '8号线', '9号线', '10号线', '11号线', '12号线', '13号线', '14号线(知识城)', '14号线', '18号线', '21号线', '22号线', '佛山2号线', '佛山3号线', '南海有轨1号线', '广佛线', '海珠有轨1号线', '黄埔有轨1号线', '黄埔有轨2号线', 'APM'
 ];
 
 // ============================================================
@@ -217,12 +217,8 @@ function updateTopoTimeDisplay() {
 }
 
 async function loadTopoData() {
-    // 2026-12-30 12:00 起：东西段逻辑名统一指向全线文件，13号线改用新线形（resolvePolylineFile 处理）
-    if (useNewPolyline()) {
-        const toRemove = ["12号线西", "12号线东"];
-        TOPO_FILES = TOPO_FILES.filter(item => !toRemove.includes(item));
-        TOPO_FILES.push("12号线");
-    }
+    // 折线文件名由 resolvePolylineFile 按 2026-12-30 12:00 切换：
+    // 12号线.json（全线）、13号线新.json；此前使用 12号线西/东、13号线.json
     const promises = TOPO_FILES.map(async (line) => {
         try {
             const res = await fetch(`./data/polyline/${resolvePolylineFile(line)}.json`);

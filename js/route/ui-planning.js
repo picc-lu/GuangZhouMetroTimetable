@@ -9,6 +9,7 @@ const NEARBY_STATION_MAP = {
     '中大': ['中大南门'], '中大南门': ['中大'],
     '石溪': ['工业大道南'], '工业大道南': ['石溪'],
     '花城广场北': ['体育西路', '黄埔大道'], '体育西路': ['花城广场北', '天河南'], '黄埔大道': ['花城广场北'],
+    '建设六马路': ['淘金'], '淘金': ['建设六马路'],
     '天河南': ['体育西路'],
     '珠江新城': ['花城大道'], '花城大道': ['珠江新城']
 };
@@ -333,7 +334,7 @@ function _applyWaitRatioToResults(results) {
             }
             const startDelta = Math.max(0, newWait - baseWait);
             cum += startDelta;
-            timedEvents.push({ time: startTime, delta: startDelta });
+            timedEvents.push({time: startTime, delta: startDelta});
         }
 
         if (item.interchanges) {
@@ -354,7 +355,7 @@ function _applyWaitRatioToResults(results) {
                     if (newMargin !== null) newWait = Math.min(newWait, Math.max(0, newMargin));
                     const oDelta = Math.max(0, newWait - baseWait);
                     cum += oDelta;
-                    timedEvents.push({ time: boardT, delta: oDelta });
+                    timedEvents.push({time: boardT, delta: oDelta});
                 }
 
                 if (typeof o.timeMin === 'number') o.timeMin += shift;
@@ -843,7 +844,13 @@ async function _performArrivePlanning(validCombos, targetArriveMin, cfg, ctrlSta
         item.rank = idx + 1;
     });
 
-    return {results: finalResults, rejected: [], totalPaths: 0, feasibleCount: finalResults.length, isFallbackDelay: isAnyFallbackDelay};
+    return {
+        results: finalResults,
+        rejected: [],
+        totalPaths: 0,
+        feasibleCount: finalResults.length,
+        isFallbackDelay: isAnyFallbackDelay
+    };
 }
 
 /**
@@ -926,7 +933,13 @@ async function _performDepartPlanning(validCombos, actualDepartMin, cfg, ctrlSta
         item.rank = currentRank;
     });
 
-    return {results: finalResults, rejected: allRejected, totalPaths: 0, feasibleCount: finalResults.length, isFallbackDelay: isAnyFallbackDelay};
+    return {
+        results: finalResults,
+        rejected: allRejected,
+        totalPaths: 0,
+        feasibleCount: finalResults.length,
+        isFallbackDelay: isAnyFallbackDelay
+    };
 }
 
 /**
@@ -1112,7 +1125,7 @@ function _renderRouteResults(r, start, end, cfg, resultsEl) {
             const arrow = isSingleDir ? '→' : '↔';
             const dirText = isSingleDir ? `（往${escapeHtml(d.dirKeyword)}方向）` : '';
 
-            return { text: `<b>${s} ${arrow} ${e}</b> ${dirText} 列车${typeStr}` };
+            return {text: `<b>${s} ${arrow} ${e}</b> ${dirText} 列车${typeStr}`};
         });
 
         // 去重
@@ -1531,7 +1544,7 @@ function showTagTooltip(el, text, duration = 1500) {
         // 全局监听滚动，实时更新位置（解决跟着滑的问题）
         // 使用 capture: true 能够监听到 .route-body 内部的滚动
         const updatePos = () => updateTagTooltipPos();
-        window.addEventListener('scroll', updatePos, { passive: true, capture: true });
+        window.addEventListener('scroll', updatePos, {passive: true, capture: true});
     }
 
     tip.textContent = text;

@@ -4,7 +4,7 @@ const DB_NAME = 'gz_metro_db';
 const DB_VERSION = 1;
 const STORE_NAME = 'cache';
 const CACHE_KEY = 'latest';
-const CACHE_VERSION = 5; // 结构变化：新增 failedStations 字段
+const CACHE_VERSION = 6; // 结构变化：12号线东西段合并为全线，旧键名缓存需作废
 
 // toy 环境：缓存改存 B站云存档专用键（不在 localStorage 同步前缀内，互不干扰）
 const CLOUD_CACHE_KEY = 'toy_cache';

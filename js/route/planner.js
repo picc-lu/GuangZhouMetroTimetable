@@ -24,9 +24,6 @@ const FEWER_TRANSFERS_MAX_DELTA_SEC   = 30 * 60;   // 超过 30 分钟的换乘�
 const LINE_NAME_ALIASES = {
     '3号线': ['3号线', '3号线北'],
     '3号线北': ['3号线', '3号线北'],
-    '12号线西': ['12号线西', '12号线东'],
-    '12号线东': ['12号线西', '12号线东'],
-    '12号线': ['12号线西', '12号线东'],
     '14号线': ['14号线', '14号线支线', '14号线(知识城)'],
     '14号线支线': ['14号线', '14号线支线', '14号线(知识城)'],
     '14号线(知识城)': ['14号线', '14号线支线', '14号线(知识城)'],
@@ -639,8 +636,7 @@ async function _runPlanCore(startStation, endStation, departMin, sortMode, maxTr
 
 const REPEAT_CHECK_SKIP_LINES = new Set([
     '3号线',
-    '11号线',
-    '12号线'
+    '11号线'
 ]);
 
 /**
