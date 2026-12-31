@@ -1,7 +1,14 @@
 {
   "description": "type: 新增 / 修复 / 优化 / 调整",
-  "current": "1.2.27-fix2",
+  "current": "1.2.27-fix3",
   "entries": [
+    {
+      "version": "1.2.27-fix3",
+      "date": "2026-12-31",
+      "items": [
+        {"type": "修复", "text": "淘金和建设六马路站内换乘"}
+      ]
+    },
     {
       "version": "1.2.27-fix2",
       "date": "2026-12-31",
