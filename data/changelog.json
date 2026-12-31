@@ -1,7 +1,15 @@
 {
   "description": "type: 新增 / 修复 / 优化 / 调整",
-  "current": "1.2.27-fix3",
+  "current": "1.2.27-fix4",
   "entries": [
+    {
+      "version": "1.2.27-fix4",
+      "date": "2026-12-31",
+      "items": [
+        {"type": "修复", "text": "部分12、13号线邻站秒数、换乘秒数"},
+        {"type": "新增", "text": "部分12、13号线换乘备注"}
+      ]
+    },
     {
       "version": "1.2.27-fix3",
       "date": "2026-12-31",
