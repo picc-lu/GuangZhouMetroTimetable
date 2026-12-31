@@ -82,7 +82,8 @@ function initDragScroll() {
 function timeStrToMinutes(t) {
     if (!t || t === '——') return null;
     let [h, m] = t.split(':').map(Number);
-    if (h >= 0 && h <= 1) return (24 + h) * 60 + m;
+    // 0:00~4:59 属次日凌晨（与 getServiceDate 的 5:00 服务日分界一致）
+    if (h >= 0 && h < 5) return (24 + h) * 60 + m;
     return h * 60 + m;
 }
 
@@ -94,18 +95,33 @@ function minutesToDisplayStr(min) {
 }
 
 function getCurrentMinutes() {
+    // 0:00~4:59 属次日凌晨（与 getServiceDate 的 5:00 服务日分界一致）
     if (currentCustomTime !== null) {
         let h = currentCustomTime.getHours();
         let m = currentCustomTime.getMinutes();
-        if (h >= 0 && h <= 1) return (24 + h) * 60 + m;
+        if (h >= 0 && h < 5) return (24 + h) * 60 + m;
         return h * 60 + m;
     } else {
         const d = new Date();
         let h = d.getHours();
         let m = d.getMinutes();
-        if (h >= 0 && h <= 1) return (24 + h) * 60 + m;
+        if (h >= 0 && h < 5) return (24 + h) * 60 + m;
         return h * 60 + m;
     }
+}
+
+/**
+ * 当前时刻数据中是否存在 02:00~04:59 的末班车（跨次日凌晨）。
+ * 用于决定是否在时间选择器中临时开放"02"及之后的凌晨小时。
+ */
+function hasLateNightLastTrain() {
+    if (!Array.isArray(rawServiceRecords)) return false;
+    return rawServiceRecords.some(rec => {
+        const end = rec && rec.endTime;
+        if (!end || end === '——') return false;
+        const h = parseInt(String(end).split(':')[0], 10);
+        return h >= 2 && h < 5;
+    });
 }
 
 function getGrayscaleColor(hexColor) {

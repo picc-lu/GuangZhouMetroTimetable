@@ -31,7 +31,7 @@ function renderRouteSegmentsHtml(path, boardingMargins, has3LineWarning, ctrlSta
 
     const now = new Date();
     let nowMin = now.getHours() * 60 + now.getMinutes();
-    if (nowMin < 120) nowMin += 1440;
+    if (nowMin < 300) nowMin += 1440;  // 0:00~4:59 归入次日凌晨（5:00 服务日分界）
 
     let marginCursor = 0;
 
@@ -805,7 +805,7 @@ function renderRouteCard(item, idx, startName, endName, sortMode = 'fastest', di
 
         const now = new Date();
         let nowMin = now.getHours() * 60 + now.getMinutes();
-        if (nowMin < 120) nowMin += 1440;
+        if (nowMin < 300) nowMin += 1440;  // 0:00~4:59 归入次日凌晨
         const interchangeTimes = {};
         if (item.interchanges) {
             item.interchanges.forEach(o => {
@@ -889,7 +889,7 @@ function renderRouteCard(item, idx, startName, endName, sortMode = 'fastest', di
     else {
         const d = new Date();
         firstBoardTime = d.getHours() * 60 + d.getMinutes();
-        if (firstBoardTime < 120) firstBoardTime += 1440;
+        if (firstBoardTime < 300) firstBoardTime += 1440;  // 0:00~4:59 归入次日凌晨
     }
 
     boardingPoints.push({

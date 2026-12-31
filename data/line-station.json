@@ -234,7 +234,7 @@
           "stationId": 11
         },
         {
-          "isHuanCheng": false,
+          "isHuanCheng": true,
           "stationNameEn": "Martyrs' Park",
           "orderNum": 11,
           "stationName": "烈士陵园",
@@ -245,6 +245,13 @@
               "lineName": "一号线",
               "lineColor": "edcf3dff",
               "lineNameEn": "Line 1"
+            },
+            {
+              "lineShowCode": "12",
+              "lineId": 31,
+              "lineName": "十二号线",
+              "lineColor": "69ab5cFF",
+              "lineNameEn": "Line 12"
             }
           ],
           "stationShowCode": "111",
@@ -586,7 +593,7 @@
           "stationId": 28
         },
         {
-          "isHuanCheng": false,
+          "isHuanCheng": true,
           "stationNameEn": "Sun Yat-sen Memorial Hall",
           "orderNum": 11,
           "stationName": "纪念堂",
@@ -597,6 +604,13 @@
               "lineName": "二号线",
               "lineColor": "00679eff",
               "lineNameEn": "Line 2"
+            },
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
             }
           ],
           "stationShowCode": "214",
@@ -1766,8 +1780,8 @@
             },
             {
               "lineShowCode": "12",
-              "lineId": 33,
-              "lineName": "十二号线（二沙岛-大学城南）",
+              "lineId": 31,
+              "lineName": "十二号线",
               "lineColor": "69ab5cFF",
               "lineNameEn": "Line 12"
             }
@@ -1790,8 +1804,8 @@
             },
             {
               "lineShowCode": "12",
-              "lineId": 33,
-              "lineName": "十二号线（二沙岛-大学城南）",
+              "lineId": 31,
+              "lineName": "十二号线",
               "lineColor": "69ab5cFF",
               "lineNameEn": "Line 12"
             }
@@ -1821,8 +1835,8 @@
             },
             {
               "lineShowCode": "12",
-              "lineId": 33,
-              "lineName": "十二号线（二沙岛-大学城南）",
+              "lineId": 31,
+              "lineName": "十二号线",
               "lineColor": "69ab5cFF",
               "lineNameEn": "Line 12"
             }
@@ -1846,6 +1860,23 @@
           ],
           "stationShowCode": "417",
           "stationId": 80
+        },
+        {
+          "isHuanCheng": false,
+          "stationNameEn": "Guanqiao",
+          "orderNum": 9,
+          "stationName": "官桥",
+          "hcLines": [
+            {
+              "lineShowCode": "4",
+              "lineId": 5,
+              "lineName": "四号线",
+              "lineColor": "01824aff",
+              "lineNameEn": "Line 4"
+            }
+          ],
+          "stationShowCode": "416",
+          "stationId": 81
         },
         {
           "isHuanCheng": false,
@@ -2639,7 +2670,7 @@
           "stationId": 107
         },
         {
-          "isHuanCheng": false,
+          "isHuanCheng": true,
           "stationNameEn": "Xichang",
           "orderNum": 27,
           "stationName": "西场",
@@ -2650,6 +2681,13 @@
               "lineName": "五号线",
               "lineColor": "c70541ff",
               "lineNameEn": "Line 5"
+            },
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
             }
           ],
           "stationShowCode": "504",
@@ -2928,6 +2966,13 @@
               "lineNameEn": "Line 8"
             },
             {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
+            },
+            {
               "lineShowCode": "11",
               "lineId": 30,
               "lineName": "十一号线",
@@ -3192,8 +3237,8 @@
             },
             {
               "lineShowCode": "12",
-              "lineId": 33,
-              "lineName": "十二号线（二沙岛-大学城南）",
+              "lineId": 31,
+              "lineName": "十二号线",
               "lineColor": "69ab5cFF",
               "lineNameEn": "Line 12"
             }
@@ -4249,6 +4294,13 @@
               "lineNameEn": "Line 6 "
             },
             {
+              "lineShowCode": "12",
+              "lineId": 31,
+              "lineName": "十二号线",
+              "lineColor": "69ab5cFF",
+              "lineNameEn": "Line 12"
+            },
+            {
               "lineShowCode": "10",
               "lineId": 32,
               "lineName": "十号线",
@@ -4984,8 +5036,8 @@
             },
             {
               "lineShowCode": "12",
-              "lineId": 33,
-              "lineName": "十二号线（二沙岛-大学城南）",
+              "lineId": 31,
+              "lineName": "十二号线",
               "lineColor": "69ab5cFF",
               "lineNameEn": "Line 12"
             }
@@ -5406,9 +5458,381 @@
       "lineColor": "888600ff",
       "stations": [
         {
+          "isHuanCheng": false,
+          "stationNameEn": "Yagang",
+          "orderNum": 30,
+          "stationName": "鸦岗",
+          "hcLines": [
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
+            }
+          ],
+          "stationShowCode": "1301",
+          "stationId": 528
+        },
+        {
+          "isHuanCheng": false,
+          "stationNameEn": "Qingfeng",
+          "orderNum": 31,
+          "stationName": "庆丰",
+          "hcLines": [
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
+            }
+          ],
+          "stationShowCode": "1302",
+          "stationId": 529
+        },
+        {
+          "isHuanCheng": false,
+          "stationNameEn": "Huanggang",
+          "orderNum": 32,
+          "stationName": "凰岗",
+          "hcLines": [
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
+            }
+          ],
+          "stationShowCode": "1303",
+          "stationId": 530
+        },
+        {
+          "isHuanCheng": true,
+          "stationNameEn": "Xizhou",
+          "orderNum": 33,
+          "stationName": "西洲",
+          "hcLines": [
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
+            },
+            {
+              "lineShowCode": "12",
+              "lineId": 31,
+              "lineName": "十二号线",
+              "lineColor": "69ab5cFF",
+              "lineNameEn": "Line 12"
+            }
+          ],
+          "stationShowCode": "1304",
+          "stationId": 468
+        },
+        {
+          "isHuanCheng": false,
+          "stationNameEn": "Chalong",
+          "orderNum": 34,
+          "stationName": "槎龙",
+          "hcLines": [
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
+            }
+          ],
+          "stationShowCode": "1305",
+          "stationId": 531
+        },
+        {
+          "isHuanCheng": false,
+          "stationNameEn": "Songzhou",
+          "orderNum": 35,
+          "stationName": "松洲",
+          "hcLines": [
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
+            }
+          ],
+          "stationShowCode": "1306",
+          "stationId": 532
+        },
+        {
+          "isHuanCheng": false,
+          "stationNameEn": "Luochongwei",
+          "orderNum": 37,
+          "stationName": "罗冲围",
+          "hcLines": [
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
+            }
+          ],
+          "stationShowCode": "1307",
+          "stationId": 533
+        },
+        {
+          "isHuanCheng": true,
+          "stationNameEn": "Xichang",
+          "orderNum": 38,
+          "stationName": "西场",
+          "hcLines": [
+            {
+              "lineShowCode": "5",
+              "lineId": 6,
+              "lineName": "五号线",
+              "lineColor": "c70541ff",
+              "lineNameEn": "Line 5"
+            },
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
+            }
+          ],
+          "stationShowCode": "1308",
+          "stationId": 108
+        },
+        {
+          "isHuanCheng": true,
+          "stationNameEn": "Caihong Bridge",
+          "orderNum": 39,
+          "stationName": "彩虹桥",
+          "hcLines": [
+            {
+              "lineShowCode": "8",
+              "lineId": 7,
+              "lineName": "八号线",
+              "lineColor": "00858aff",
+              "lineNameEn": "Line 8"
+            },
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
+            },
+            {
+              "lineShowCode": "11",
+              "lineId": 30,
+              "lineName": "十一号线",
+              "lineColor": "F5BB17ff",
+              "lineNameEn": "Line 11"
+            }
+          ],
+          "stationShowCode": "1309",
+          "stationId": 331
+        },
+        {
+          "isHuanCheng": true,
+          "stationNameEn": "Sun Yat-sen Memorial Hall",
+          "orderNum": 40,
+          "stationName": "纪念堂",
+          "hcLines": [
+            {
+              "lineShowCode": "2",
+              "lineId": 2,
+              "lineName": "二号线",
+              "lineColor": "00679eff",
+              "lineNameEn": "Line 2"
+            },
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
+            }
+          ],
+          "stationShowCode": "1310",
+          "stationId": 29
+        },
+        {
+          "isHuanCheng": false,
+          "stationNameEn": "Cangbian Road",
+          "orderNum": 41,
+          "stationName": "仓边路",
+          "hcLines": [
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
+            }
+          ],
+          "stationShowCode": "1311",
+          "stationId": 534
+        },
+        {
+          "isHuanCheng": true,
+          "stationNameEn": "Jianshe 6ᵗʰ Road",
+          "orderNum": 42,
+          "stationName": "建设六马路",
+          "hcLines": [
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
+            },
+            {
+              "lineShowCode": "12",
+              "lineId": 31,
+              "lineName": "十二号线",
+              "lineColor": "69ab5cFF",
+              "lineNameEn": "Line 12"
+            }
+          ],
+          "stationShowCode": "1312",
+          "stationId": 535
+        },
+        {
+          "isHuanCheng": false,
+          "stationNameEn": "Zhixin",
+          "orderNum": 44,
+          "stationName": "执信",
+          "hcLines": [
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
+            }
+          ],
+          "stationShowCode": "1313",
+          "stationId": 536
+        },
+        {
+          "isHuanCheng": false,
+          "stationNameEn": "Meidong Road",
+          "orderNum": 45,
+          "stationName": "梅东路",
+          "hcLines": [
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
+            }
+          ],
+          "stationShowCode": "1314",
+          "stationId": 537
+        },
+        {
+          "isHuanCheng": false,
+          "stationNameEn": "Huacheng Square North",
+          "orderNum": 46,
+          "stationName": "花城广场北",
+          "hcLines": [
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
+            }
+          ],
+          "stationShowCode": "1315",
+          "stationId": 538
+        },
+        {
+          "isHuanCheng": true,
+          "stationNameEn": "Xiancun",
+          "orderNum": 47,
+          "stationName": "冼村",
+          "hcLines": [
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
+            },
+            {
+              "lineShowCode": "18",
+              "lineId": 18,
+              "lineName": "十八号线",
+              "lineColor": "364C9Cff",
+              "lineNameEn": "Line 18"
+            }
+          ],
+          "stationShowCode": "1316",
+          "stationId": 270
+        },
+        {
+          "isHuanCheng": false,
+          "stationNameEn": "Shipai South",
+          "orderNum": 48,
+          "stationName": "石牌南",
+          "hcLines": [
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
+            }
+          ],
+          "stationShowCode": "1317",
+          "stationId": 539
+        },
+        {
+          "isHuanCheng": false,
+          "stationNameEn": "Jinan University",
+          "orderNum": 49,
+          "stationName": "暨大",
+          "hcLines": [
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
+            }
+          ],
+          "stationShowCode": "1318",
+          "stationId": 540
+        },
+        {
+          "isHuanCheng": false,
+          "stationNameEn": "Yuancun Shanding",
+          "orderNum": 50,
+          "stationName": "员村山顶",
+          "hcLines": [
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
+            }
+          ],
+          "stationShowCode": "1319",
+          "stationId": 541
+        },
+        {
           "isHuanCheng": true,
           "stationNameEn": "Tianhe Park",
-          "orderNum": 1,
+          "orderNum": 51,
           "stationName": "天河公园",
           "hcLines": [
             {
@@ -5439,7 +5863,7 @@
         {
           "isHuanCheng": false,
           "stationNameEn": "Tangxia",
-          "orderNum": 2,
+          "orderNum": 52,
           "stationName": "棠下",
           "hcLines": [
             {
@@ -5456,7 +5880,7 @@
         {
           "isHuanCheng": true,
           "stationNameEn": "Chebei",
-          "orderNum": 3,
+          "orderNum": 53,
           "stationName": "车陂",
           "hcLines": [
             {
@@ -5480,7 +5904,7 @@
         {
           "isHuanCheng": false,
           "stationNameEn": "Tianhe Zhucun",
-          "orderNum": 4,
+          "orderNum": 54,
           "stationName": "天河珠村",
           "hcLines": [
             {
@@ -5497,7 +5921,7 @@
         {
           "isHuanCheng": true,
           "stationNameEn": "Yuzhu",
-          "orderNum": 11,
+          "orderNum": 61,
           "stationName": "鱼珠",
           "hcLines": [
             {
@@ -5521,7 +5945,7 @@
         {
           "isHuanCheng": true,
           "stationNameEn": "Yufengwei",
-          "orderNum": 12,
+          "orderNum": 62,
           "stationName": "裕丰围",
           "hcLines": [
             {
@@ -5545,7 +5969,7 @@
         {
           "isHuanCheng": false,
           "stationNameEn": "Shuanggang",
-          "orderNum": 13,
+          "orderNum": 63,
           "stationName": "双岗",
           "hcLines": [
             {
@@ -5562,7 +5986,7 @@
         {
           "isHuanCheng": false,
           "stationNameEn": "Nanhai God Temple",
-          "orderNum": 14,
+          "orderNum": 64,
           "stationName": "南海神庙",
           "hcLines": [
             {
@@ -5579,7 +6003,7 @@
         {
           "isHuanCheng": true,
           "stationNameEn": "Xiayuan",
-          "orderNum": 15,
+          "orderNum": 65,
           "stationName": "夏园",
           "hcLines": [
             {
@@ -5603,7 +6027,7 @@
         {
           "isHuanCheng": false,
           "stationNameEn": "Nangang",
-          "orderNum": 16,
+          "orderNum": 66,
           "stationName": "南岗",
           "hcLines": [
             {
@@ -5620,7 +6044,7 @@
         {
           "isHuanCheng": false,
           "stationNameEn": "Shacun",
-          "orderNum": 17,
+          "orderNum": 67,
           "stationName": "沙村",
           "hcLines": [
             {
@@ -5637,7 +6061,7 @@
         {
           "isHuanCheng": false,
           "stationNameEn": "Baijiang",
-          "orderNum": 18,
+          "orderNum": 68,
           "stationName": "白江",
           "hcLines": [
             {
@@ -5654,7 +6078,7 @@
         {
           "isHuanCheng": false,
           "stationNameEn": "Xintang",
-          "orderNum": 19,
+          "orderNum": 69,
           "stationName": "新塘",
           "hcLines": [
             {
@@ -5671,7 +6095,7 @@
         {
           "isHuanCheng": false,
           "stationNameEn": "Guanhu",
-          "orderNum": 20,
+          "orderNum": 70,
           "stationName": "官湖",
           "hcLines": [
             {
@@ -5688,7 +6112,7 @@
         {
           "isHuanCheng": false,
           "stationNameEn": "Xinsha",
-          "orderNum": 21,
+          "orderNum": 71,
           "stationName": "新沙",
           "hcLines": [
             {
@@ -6840,11 +7264,18 @@
       "lineColor": "364C9Cff",
       "stations": [
         {
-          "isHuanCheng": false,
+          "isHuanCheng": true,
           "stationNameEn": "Xiancun",
           "orderNum": 1,
           "stationName": "冼村",
           "hcLines": [
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
+            },
             {
               "lineShowCode": "18",
               "lineId": 18,
@@ -10321,8 +10752,8 @@
             },
             {
               "lineShowCode": "12",
-              "lineId": 33,
-              "lineName": "十二号线（二沙岛-大学城南）",
+              "lineId": 31,
+              "lineName": "十二号线",
               "lineColor": "69ab5cFF",
               "lineNameEn": "Line 12"
             }
@@ -10557,7 +10988,7 @@
           "stationId": 446
         },
         {
-          "isHuanCheng": false,
+          "isHuanCheng": true,
           "stationNameEn": "Guangzhou University of Chinese Medicine",
           "orderNum": 12,
           "stationName": "中医药大学",
@@ -10568,6 +10999,13 @@
               "lineName": "十一号线",
               "lineColor": "F5BB17ff",
               "lineNameEn": "Line 11"
+            },
+            {
+              "lineShowCode": "12",
+              "lineId": 31,
+              "lineName": "十二号线",
+              "lineColor": "69ab5cFF",
+              "lineNameEn": "Line 12"
             }
           ],
           "stationShowCode": "1112",
@@ -10619,6 +11057,13 @@
               "lineName": "八号线",
               "lineColor": "00858aff",
               "lineNameEn": "Line 8"
+            },
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
             },
             {
               "lineShowCode": "11",
@@ -11008,11 +11453,18 @@
           "stationId": 467
         },
         {
-          "isHuanCheng": false,
+          "isHuanCheng": true,
           "stationNameEn": "Xizhou",
           "orderNum": 103,
           "stationName": "西洲",
           "hcLines": [
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
+            },
             {
               "lineShowCode": "12",
               "lineId": 31,
@@ -11146,6 +11598,355 @@
           ],
           "stationShowCode": "1209",
           "stationId": 472
+        },
+        {
+          "isHuanCheng": false,
+          "stationNameEn": "Jingtai",
+          "orderNum": 110,
+          "stationName": "景泰",
+          "hcLines": [
+            {
+              "lineShowCode": "12",
+              "lineId": 31,
+              "lineName": "十二号线",
+              "lineColor": "69ab5cFF",
+              "lineNameEn": "Line 12"
+            }
+          ],
+          "stationShowCode": "1210",
+          "stationId": 542
+        },
+        {
+          "isHuanCheng": false,
+          "stationNameEn": "Keziling",
+          "orderNum": 111,
+          "stationName": "柯子岭",
+          "hcLines": [
+            {
+              "lineShowCode": "12",
+              "lineId": 31,
+              "lineName": "十二号线",
+              "lineColor": "69ab5cFF",
+              "lineNameEn": "Line 12"
+            }
+          ],
+          "stationShowCode": "1211",
+          "stationId": 543
+        },
+        {
+          "isHuanCheng": true,
+          "stationNameEn": "Guangzhou University of Chinese Medicine",
+          "orderNum": 112,
+          "stationName": "中医药大学",
+          "hcLines": [
+            {
+              "lineShowCode": "11",
+              "lineId": 30,
+              "lineName": "十一号线",
+              "lineColor": "F5BB17ff",
+              "lineNameEn": "Line 11"
+            },
+            {
+              "lineShowCode": "12",
+              "lineId": 31,
+              "lineName": "十二号线",
+              "lineColor": "69ab5cFF",
+              "lineNameEn": "Line 12"
+            }
+          ],
+          "stationShowCode": "1212",
+          "stationId": 447
+        },
+        {
+          "isHuanCheng": false,
+          "stationNameEn": "Luhu Lake",
+          "orderNum": 113,
+          "stationName": "麓湖",
+          "hcLines": [
+            {
+              "lineShowCode": "12",
+              "lineId": 31,
+              "lineName": "十二号线",
+              "lineColor": "69ab5cFF",
+              "lineNameEn": "Line 12"
+            }
+          ],
+          "stationShowCode": "1213",
+          "stationId": 544
+        },
+        {
+          "isHuanCheng": true,
+          "stationNameEn": "Jianshe 6ᵗʰ Road",
+          "orderNum": 114,
+          "stationName": "建设六马路",
+          "hcLines": [
+            {
+              "lineShowCode": "13",
+              "lineId": 13,
+              "lineName": "十三号线",
+              "lineColor": "888600ff",
+              "lineNameEn": "Line 13"
+            },
+            {
+              "lineShowCode": "12",
+              "lineId": 31,
+              "lineName": "十二号线",
+              "lineColor": "69ab5cFF",
+              "lineNameEn": "Line 12"
+            }
+          ],
+          "stationShowCode": "1214",
+          "stationId": 535
+        },
+        {
+          "isHuanCheng": true,
+          "stationNameEn": "Martyrs' Park",
+          "orderNum": 115,
+          "stationName": "烈士陵园",
+          "hcLines": [
+            {
+              "lineShowCode": "1",
+              "lineId": 1,
+              "lineName": "一号线",
+              "lineColor": "edcf3dff",
+              "lineNameEn": "Line 1"
+            },
+            {
+              "lineShowCode": "12",
+              "lineId": 31,
+              "lineName": "十二号线",
+              "lineColor": "69ab5cFF",
+              "lineNameEn": "Line 12"
+            }
+          ],
+          "stationShowCode": "1215",
+          "stationId": 12
+        },
+        {
+          "isHuanCheng": true,
+          "stationNameEn": "Donghu",
+          "orderNum": 116,
+          "stationName": "东湖",
+          "hcLines": [
+            {
+              "lineShowCode": "6",
+              "lineId": 10,
+              "lineName": "六号线",
+              "lineColor": "6e0346ff",
+              "lineNameEn": "Line 6 "
+            },
+            {
+              "lineShowCode": "12",
+              "lineId": 31,
+              "lineName": "十二号线",
+              "lineColor": "69ab5cFF",
+              "lineNameEn": "Line 12"
+            },
+            {
+              "lineShowCode": "10",
+              "lineId": 32,
+              "lineName": "十号线",
+              "lineColor": "6E90B6FF",
+              "lineNameEn": "Line 10"
+            }
+          ],
+          "stationShowCode": "1216",
+          "stationId": 151
+        },
+        {
+          "isHuanCheng": false,
+          "stationNameEn": "Ersha Island",
+          "orderNum": 201,
+          "stationName": "二沙岛",
+          "hcLines": [
+            {
+              "lineShowCode": "12",
+              "lineId": 31,
+              "lineName": "十二号线",
+              "lineColor": "69ab5cFF",
+              "lineNameEn": "Line 12"
+            }
+          ],
+          "stationShowCode": "1217",
+          "stationId": 473
+        },
+        {
+          "isHuanCheng": false,
+          "stationNameEn": "Chigang Pagoda",
+          "orderNum": 202,
+          "stationName": "赤岗塔",
+          "hcLines": [
+            {
+              "lineShowCode": "12",
+              "lineId": 31,
+              "lineName": "十二号线",
+              "lineColor": "69ab5cFF",
+              "lineNameEn": "Line 12"
+            }
+          ],
+          "stationShowCode": "1218",
+          "stationId": 474
+        },
+        {
+          "isHuanCheng": true,
+          "stationNameEn": "Chigang",
+          "orderNum": 203,
+          "stationName": "赤岗",
+          "hcLines": [
+            {
+              "lineShowCode": "8",
+              "lineId": 7,
+              "lineName": "八号线",
+              "lineColor": "00858aff",
+              "lineNameEn": "Line 8"
+            },
+            {
+              "lineShowCode": "12",
+              "lineId": 31,
+              "lineName": "十二号线",
+              "lineColor": "69ab5cFF",
+              "lineNameEn": "Line 12"
+            }
+          ],
+          "stationShowCode": "1219",
+          "stationId": 118
+        },
+        {
+          "isHuanCheng": false,
+          "stationNameEn": "Chisha North",
+          "orderNum": 204,
+          "stationName": "赤沙北",
+          "hcLines": [
+            {
+              "lineShowCode": "12",
+              "lineId": 31,
+              "lineName": "十二号线",
+              "lineColor": "69ab5cFF",
+              "lineNameEn": "Line 12"
+            }
+          ],
+          "stationShowCode": "1220",
+          "stationId": 475
+        },
+        {
+          "isHuanCheng": true,
+          "stationNameEn": "Chisha",
+          "orderNum": 205,
+          "stationName": "赤沙",
+          "hcLines": [
+            {
+              "lineShowCode": "11",
+              "lineId": 30,
+              "lineName": "十一号线",
+              "lineColor": "F5BB17ff",
+              "lineNameEn": "Line 11"
+            },
+            {
+              "lineShowCode": "12",
+              "lineId": 31,
+              "lineName": "十二号线",
+              "lineColor": "69ab5cFF",
+              "lineNameEn": "Line 12"
+            }
+          ],
+          "stationShowCode": "1221",
+          "stationId": 442
+        },
+        {
+          "isHuanCheng": false,
+          "stationNameEn": "Beishan",
+          "orderNum": 206,
+          "stationName": "北山",
+          "hcLines": [
+            {
+              "lineShowCode": "12",
+              "lineId": 31,
+              "lineName": "十二号线",
+              "lineColor": "69ab5cFF",
+              "lineNameEn": "Line 12"
+            }
+          ],
+          "stationShowCode": "1222",
+          "stationId": 476
+        },
+        {
+          "isHuanCheng": true,
+          "stationNameEn": "Guanzhou",
+          "orderNum": 207,
+          "stationName": "官洲",
+          "hcLines": [
+            {
+              "lineShowCode": "4",
+              "lineId": 5,
+              "lineName": "四号线",
+              "lineColor": "01824aff",
+              "lineNameEn": "Line 4"
+            },
+            {
+              "lineShowCode": "12",
+              "lineId": 31,
+              "lineName": "十二号线",
+              "lineColor": "69ab5cFF",
+              "lineNameEn": "Line 12"
+            }
+          ],
+          "stationShowCode": "1223",
+          "stationId": 77
+        },
+        {
+          "isHuanCheng": true,
+          "stationNameEn": "Higher Education Mega Center N.",
+          "orderNum": 208,
+          "stationName": "大学城北",
+          "hcLines": [
+            {
+              "lineShowCode": "4",
+              "lineId": 5,
+              "lineName": "四号线",
+              "lineColor": "01824aff",
+              "lineNameEn": "Line 4"
+            },
+            {
+              "lineShowCode": "12",
+              "lineId": 31,
+              "lineName": "十二号线",
+              "lineColor": "69ab5cFF",
+              "lineNameEn": "Line 12"
+            }
+          ],
+          "stationShowCode": "1224",
+          "stationId": 78
+        },
+        {
+          "isHuanCheng": true,
+          "stationNameEn": "Higher Education Mega Center S.",
+          "orderNum": 209,
+          "stationName": "大学城南",
+          "hcLines": [
+            {
+              "lineShowCode": "4",
+              "lineId": 5,
+              "lineName": "四号线",
+              "lineColor": "01824aff",
+              "lineNameEn": "Line 4"
+            },
+            {
+              "lineShowCode": "7",
+              "lineId": 11,
+              "lineName": "七号线",
+              "lineColor": "9dd32dff",
+              "lineNameEn": "Line 7"
+            },
+            {
+              "lineShowCode": "12",
+              "lineId": 31,
+              "lineName": "十二号线",
+              "lineColor": "69ab5cFF",
+              "lineNameEn": "Line 12"
+            }
+          ],
+          "stationShowCode": "1225",
+          "stationId": 79
         }
       ],
       "lineNameEn": "Line 12"
@@ -11359,6 +12160,13 @@
               "lineNameEn": "Line 6 "
             },
             {
+              "lineShowCode": "12",
+              "lineId": 31,
+              "lineName": "十二号线",
+              "lineColor": "69ab5cFF",
+              "lineNameEn": "Line 12"
+            },
+            {
               "lineShowCode": "10",
               "lineId": 32,
               "lineName": "十号线",
@@ -11412,211 +12220,6 @@
         }
       ],
       "lineNameEn": "Line 10"
-    },
-    {
-      "lineShowCode": "12",
-      "lineId": 33,
-      "lineName": "十二号线（二沙岛-大学城南）",
-      "orderNum": "0121",
-      "lineColor": "69ab5cFF",
-      "stations": [
-        {
-          "isHuanCheng": false,
-          "stationNameEn": "Ersha Island",
-          "orderNum": 1,
-          "stationName": "二沙岛",
-          "hcLines": [
-            {
-              "lineShowCode": "12",
-              "lineId": 33,
-              "lineName": "十二号线（二沙岛-大学城南）",
-              "lineColor": "69ab5cFF",
-              "lineNameEn": "Line 12"
-            }
-          ],
-          "stationShowCode": "1217",
-          "stationId": 473
-        },
-        {
-          "isHuanCheng": false,
-          "stationNameEn": "Chigang Pagoda",
-          "orderNum": 2,
-          "stationName": "赤岗塔",
-          "hcLines": [
-            {
-              "lineShowCode": "12",
-              "lineId": 33,
-              "lineName": "十二号线（二沙岛-大学城南）",
-              "lineColor": "69ab5cFF",
-              "lineNameEn": "Line 12"
-            }
-          ],
-          "stationShowCode": "1218",
-          "stationId": 474
-        },
-        {
-          "isHuanCheng": true,
-          "stationNameEn": "Chigang",
-          "orderNum": 3,
-          "stationName": "赤岗",
-          "hcLines": [
-            {
-              "lineShowCode": "8",
-              "lineId": 7,
-              "lineName": "八号线",
-              "lineColor": "00858aff",
-              "lineNameEn": "Line 8"
-            },
-            {
-              "lineShowCode": "12",
-              "lineId": 33,
-              "lineName": "十二号线（二沙岛-大学城南）",
-              "lineColor": "69ab5cFF",
-              "lineNameEn": "Line 12"
-            }
-          ],
-          "stationShowCode": "1219",
-          "stationId": 118
-        },
-        {
-          "isHuanCheng": false,
-          "stationNameEn": "Chisha North",
-          "orderNum": 4,
-          "stationName": "赤沙北",
-          "hcLines": [
-            {
-              "lineShowCode": "12",
-              "lineId": 33,
-              "lineName": "十二号线（二沙岛-大学城南）",
-              "lineColor": "69ab5cFF",
-              "lineNameEn": "Line 12"
-            }
-          ],
-          "stationShowCode": "1220",
-          "stationId": 475
-        },
-        {
-          "isHuanCheng": true,
-          "stationNameEn": "Chisha",
-          "orderNum": 5,
-          "stationName": "赤沙",
-          "hcLines": [
-            {
-              "lineShowCode": "11",
-              "lineId": 30,
-              "lineName": "十一号线",
-              "lineColor": "F5BB17ff",
-              "lineNameEn": "Line 11"
-            },
-            {
-              "lineShowCode": "12",
-              "lineId": 33,
-              "lineName": "十二号线（二沙岛-大学城南）",
-              "lineColor": "69ab5cFF",
-              "lineNameEn": "Line 12"
-            }
-          ],
-          "stationShowCode": "1221",
-          "stationId": 442
-        },
-        {
-          "isHuanCheng": false,
-          "stationNameEn": "Beishan",
-          "orderNum": 6,
-          "stationName": "北山",
-          "hcLines": [
-            {
-              "lineShowCode": "12",
-              "lineId": 33,
-              "lineName": "十二号线（二沙岛-大学城南）",
-              "lineColor": "69ab5cFF",
-              "lineNameEn": "Line 12"
-            }
-          ],
-          "stationShowCode": "1222",
-          "stationId": 476
-        },
-        {
-          "isHuanCheng": true,
-          "stationNameEn": "Guanzhou",
-          "orderNum": 7,
-          "stationName": "官洲",
-          "hcLines": [
-            {
-              "lineShowCode": "4",
-              "lineId": 5,
-              "lineName": "四号线",
-              "lineColor": "01824aff",
-              "lineNameEn": "Line 4"
-            },
-            {
-              "lineShowCode": "12",
-              "lineId": 33,
-              "lineName": "十二号线（二沙岛-大学城南）",
-              "lineColor": "69ab5cFF",
-              "lineNameEn": "Line 12"
-            }
-          ],
-          "stationShowCode": "1223",
-          "stationId": 77
-        },
-        {
-          "isHuanCheng": true,
-          "stationNameEn": "Higher Education Mega Center N.",
-          "orderNum": 8,
-          "stationName": "大学城北",
-          "hcLines": [
-            {
-              "lineShowCode": "4",
-              "lineId": 5,
-              "lineName": "四号线",
-              "lineColor": "01824aff",
-              "lineNameEn": "Line 4"
-            },
-            {
-              "lineShowCode": "12",
-              "lineId": 33,
-              "lineName": "十二号线（二沙岛-大学城南）",
-              "lineColor": "69ab5cFF",
-              "lineNameEn": "Line 12"
-            }
-          ],
-          "stationShowCode": "1224",
-          "stationId": 78
-        },
-        {
-          "isHuanCheng": true,
-          "stationNameEn": "Higher Education Mega Center S.",
-          "orderNum": 9,
-          "stationName": "大学城南",
-          "hcLines": [
-            {
-              "lineShowCode": "4",
-              "lineId": 5,
-              "lineName": "四号线",
-              "lineColor": "01824aff",
-              "lineNameEn": "Line 4"
-            },
-            {
-              "lineShowCode": "7",
-              "lineId": 11,
-              "lineName": "七号线",
-              "lineColor": "9dd32dff",
-              "lineNameEn": "Line 7"
-            },
-            {
-              "lineShowCode": "12",
-              "lineId": 33,
-              "lineName": "十二号线（二沙岛-大学城南）",
-              "lineColor": "69ab5cFF",
-              "lineNameEn": "Line 12"
-            }
-          ],
-          "stationShowCode": "1225",
-          "stationId": 79
-        }
-      ],
-      "lineNameEn": "Line 12"
     },
     {
       "lineShowCode": " 琶莲 ",

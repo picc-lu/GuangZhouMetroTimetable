@@ -1187,7 +1187,7 @@ function _renderRouteResults(r, start, end, cfg, resultsEl) {
     let hasFutureCtrlLightning = false;
     const now = new Date();
     let nowMin = now.getHours() * 60 + now.getMinutes();
-    if (nowMin < 120) nowMin += 1440;
+    if (nowMin < 300) nowMin += 1440;  // 0:00~4:59 归入次日凌晨（5:00 服务日分界）
 
     r.results.forEach(item => {
         if (item.stationWarnings && item.stationWarnings.length > 0) {

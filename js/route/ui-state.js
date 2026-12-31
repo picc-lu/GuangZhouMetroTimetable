@@ -62,9 +62,9 @@ function isTimeFarFromNow() {
     const now = new Date();
     const nowMin = now.getHours() * 60 + now.getMinutes();
 
-    // 处理跨天情况：0:00~1:59 算作 24:00 之后（+1440）
-    const normalizedNow = nowMin < 120 ? nowMin + 1440 : nowMin;
-    const normalizedTarget = _routeDepartMin < 120 ? _routeDepartMin + 1440 : _routeDepartMin;
+    // 处理跨天情况：0:00~4:59 算作 24:00 之后（+1440，5:00 服务日分界）
+    const normalizedNow = nowMin < 300 ? nowMin + 1440 : nowMin;
+    const normalizedTarget = _routeDepartMin < 300 ? _routeDepartMin + 1440 : _routeDepartMin;
 
     const diff = normalizedTarget - normalizedNow;
 

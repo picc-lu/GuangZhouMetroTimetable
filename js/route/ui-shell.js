@@ -289,6 +289,11 @@ function ensureRouteOverlay() {
 
     initRouteTimePickers(ov);
 
+    // 面板创建可能晚于时刻数据解析，此处同步一次凌晨"02"格状态
+    if (typeof refreshLateNightHourOptions === 'function') {
+        refreshLateNightHourOptions();
+    }
+
     // 高级设置折叠
     const advWrap = ov.querySelector('#route-advanced');
     const advToggle = ov.querySelector('#route-advanced-toggle');
@@ -670,6 +675,46 @@ function initRouteTimePickers(ov) {
     refreshRouteTimeTriggers();
 }
 
+/**
+ * 路径规划小时面板：按 show 动态增删凌晨"02"格子。
+ * 由 time.js 的 refreshLateNightHourOptions 在时刻数据解析后调用。
+ */
+function refreshRouteLateNightHour(show) {
+    const panel = document.getElementById('route-hour-panel');
+    if (!panel) return;
+    let cell = panel.querySelector('.route-time-cell[data-hour="2"]');
+    if (show && !cell) {
+        cell = document.createElement('div');
+        cell.className = 'route-time-cell';
+        cell.dataset.hour = '2';
+        cell.textContent = '02';
+        cell.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const minuteTrigger = document.getElementById('route-minute-trigger');
+            const hourTrigger = document.getElementById('route-hour-trigger');
+            const m = minuteTrigger ? parseInt(minuteTrigger.textContent, 10) || 0 : 0;
+            _routeDepartMin = 2 * 60 + m;
+            if (hourTrigger) hourTrigger.textContent = '02';
+            panel.style.display = 'none';
+            setRouteMeta(routeMetaText());
+            updateSortOptionStatus();
+            updateCtrlOptionStatus();
+        });
+        panel.appendChild(cell);
+    } else if (!show && cell) {
+        cell.remove();
+        const hourTrigger = document.getElementById('route-hour-trigger');
+        if (hourTrigger && hourTrigger.textContent === '02') {
+            hourTrigger.textContent = '05';
+            _routeDepartMin = 5 * 60 + (document.getElementById('route-minute-trigger')
+                ? parseInt(document.getElementById('route-minute-trigger').textContent, 10) || 0 : 0);
+            setRouteMeta(routeMetaText());
+            updateSortOptionStatus();
+            updateCtrlOptionStatus();
+        }
+    }
+}
+
 function positionTimePanel(panel, trigger) {
     const rect = trigger.getBoundingClientRect();
     const vw = window.innerWidth;
@@ -717,8 +762,8 @@ function getRouteDepartMin() {
         const d = new Date();
         min = d.getHours() * 60 + d.getMinutes();
     }
-    // 0:00~1:59 归入次日凌晨（+1440）
-    if (min < 120) min += 1440;
+    // 0:00~4:59 归入次日凌晨（+1440，5:00 服务日分界）
+    if (min < 300) min += 1440;
     return min;
 }
 

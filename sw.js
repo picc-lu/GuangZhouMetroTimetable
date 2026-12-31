@@ -1,4 +1,4 @@
-const CACHE_NAME = `gz-metro-v1.2.27-fix`;
+const CACHE_NAME = `gz-metro-v1.2.27-fix2`;
 const ASSETS = [
     './',
     './index.html',

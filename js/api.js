@@ -195,8 +195,8 @@ async function fetchServiceTimes(stationsToFetch = null) {
         const encodedStation = encodeURIComponent(station);
         const url = `${serviceTimeUrl}/${encodedStation}`;
         try {
-            // 官方优先：2 次机会、单次 4s 超时，避免瞬时抖动误判失败
-            const data = await requestWithRetry(url, { method: 'POST' }, 2, 4000);
+            // 官方优先：2 次机会、单次 1.5s 超时，避免瞬时抖动误判失败
+            const data = await requestWithRetry(url, { method: 'POST' }, 2, 2000);
             const records = data.businessObject || [];
             records.forEach(rec => {
                 const normalized = {};

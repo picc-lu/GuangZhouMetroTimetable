@@ -423,7 +423,66 @@ function parseTimeRecords(records, options = {}) {
         }
     }
 
+    if (typeof refreshLateNightHourOptions === 'function') refreshLateNightHourOptions();
+
     if (!skipRender) {
         renderAllLines();
+    }
+}
+
+/**
+ * 依据当前时刻数据，动态增删两处时间选择器中的凌晨"02"小时：
+ * 首页自定义时间（select + 下拉按钮）与路径规划小时面板。
+ * 仅当存在 02:00~04:59 的末班车时显示（hasLateNightLastTrain）。
+ */
+function refreshLateNightHourOptions() {
+    const show = (typeof hasLateNightLastTrain === 'function') && hasLateNightLastTrain();
+
+    // ---- 首页：原生 select（隐藏，供"应用自定义时间"读取）----
+    const hourSel = document.getElementById('hour-select');
+    if (hourSel) {
+        let opt = hourSel.querySelector('option[value="02"]');
+        if (show && !opt) {
+            opt = document.createElement('option');
+            opt.value = '02';
+            opt.textContent = '02';
+            hourSel.appendChild(opt);
+        } else if (!show && opt) {
+            opt.remove();
+            if (hourSel.value === '02') hourSel.value = '05';
+        }
+    }
+
+    // ---- 首页：可视化下拉按钮 ----
+    const dropdown = document.getElementById('hour-dropdown');
+    const trigger = document.getElementById('hour-trigger');
+    if (dropdown && trigger) {
+        let btn = dropdown.querySelector('.hour-btn[data-hour="02"]');
+        if (show && !btn) {
+            btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'hour-btn';
+            btn.dataset.hour = '02';
+            btn.textContent = '02';
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                trigger.textContent = '02';
+                if (hourSel) hourSel.value = '02';
+                dropdown.style.display = 'none';
+                trigger.setAttribute('aria-expanded', 'false');
+            });
+            dropdown.appendChild(btn);
+        } else if (!show && btn) {
+            btn.remove();
+            if (trigger.textContent === '02') {
+                trigger.textContent = '05';
+                if (hourSel) hourSel.value = '05';
+            }
+        }
+    }
+
+    // ---- 路径规划：小时面板 ----
+    if (typeof refreshRouteLateNightHour === 'function') {
+        refreshRouteLateNightHour(show);
     }
 }
