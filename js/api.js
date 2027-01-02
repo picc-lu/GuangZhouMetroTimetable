@@ -8,7 +8,7 @@ if (typeof requestWithRetry === 'function') {} // 自引用，忽略
 const AUTO_RETRY_MAX = 10;   // 自动重试最大次数
 let _autoRetryCount = 0;
 /** 带重试的fetch */
-async function requestWithRetry(url, options = {}, retries = RETRY_TIMES, timeoutMs = 8000) {
+async function requestWithRetry(url, options = {}, retries = RETRY_TIMES, timeoutMs = 3000) {
     for (let i = 0; i < retries; i++) {
         let timer;
         try {
@@ -36,9 +36,31 @@ const normalizeString = normalizeLineName;
 async function fetchLineStations() {
     showLoadingMessage('正在获取最新运营首末时间... 准备中');
     const url = 'https://apis.gzmtr.com/app-map/metroweb/linestation';
-    const data = await requestWithRetry(url, {method: 'POST'});
-    const lines = data.businessObject;
-    if (!lines || !Array.isArray(lines)) throw new Error('线路数据格式错误');
+
+    let lines = null;
+    let usedLocalFallback = false;
+
+    // 1) 官方接口优先
+    try {
+        const data = await requestWithRetry(url, { method: 'POST' });
+        lines = data.businessObject;
+        if (!lines || !Array.isArray(lines)) throw new Error('线路数据格式错误');
+    } catch (err) {
+        // 2) 官方失败 → 回退本地 data/line-station.json
+        console.warn('[线路站点] 官方接口获取失败，尝试读取本地 line-station.json:', err);
+        try {
+            const resp = await fetch(`./data/line-station.json?t=${Date.now()}`);
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const localData = await resp.json();
+            // 兼容两种结构：官方 { businessObject: [...] } 或直接是数组 [...]
+            lines = Array.isArray(localData) ? localData : localData?.businessObject;
+            if (!lines || !Array.isArray(lines)) throw new Error('本地线路数据格式错误');
+            usedLocalFallback = true;
+        } catch (localErr) {
+            console.error('[线路站点] 本地 line-station.json 读取失败:', localErr);
+            throw localErr;
+        }
+    }
 
     const lineIds = [9, 1, 2, 4, 3, 5, 6, 10, 11, 7, 12, 32, 30, 31, 33, 13, 17, 14, 18, 16, 19, 8, 22, 21, 23, 29, 15, 20, 26];
     const lineMap = new Map(lines.map(l => [l.lineId, l]));
@@ -59,12 +81,14 @@ async function fetchLineStations() {
     }
 
     LINE_STATIONS = newLineStations;
-    LINE_COLORS = {...HARDCODED_COLORS};
+    LINE_COLORS = { ...HARDCODED_COLORS };
     lineDirectionTime = {};
     populateLineFilter();
     populateLineButtons();
     setAllLineButtonsToGray(); // 按钮先置灰，等数据到齐后再逐条恢复
-    versionEl.textContent = `线路版本: 实时获取 (${new Date().toLocaleDateString()})`;
+    versionEl.textContent = usedLocalFallback
+        ? `线路版本: 本地缓存 (${new Date().toLocaleDateString()})`
+        : `线路版本: 实时获取 (${new Date().toLocaleDateString()})`;
     // 立即渲染线路骨架（时间占位 --:--），让用户先看到线路
     renderAllLines();
     if (typeof invalidateOutdatedStationsCache === 'function') {
