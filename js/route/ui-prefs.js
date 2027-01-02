@@ -120,6 +120,10 @@ function applyRoutePrefs(ov) {
     const acc = ov.querySelector('#route-avoid-ctrl-check');
     if (acc) acc.checked = !!prefs.avoidCtrlTransfer;
 
+    // 尽量不坐APM
+    const aapm = ov.querySelector('#route-avoid-apm-check');
+    if (aapm) aapm.checked = !!prefs.avoidAPM;
+
     // 不再恢复 advancedOpen：每次打开弹窗都默认收起
 }
 
@@ -147,6 +151,7 @@ function saveRouteSession() {
         maxTransferMin: _routeOverlay.querySelector('#route-max-transfer-min')?.value,
         avoidOutdoor: _routeOverlay.querySelector('#route-avoid-outdoor-check')?.checked,
         avoidCtrl: _routeOverlay.querySelector('#route-avoid-ctrl-check')?.checked,
+        avoidAPM: _routeOverlay.querySelector('#route-avoid-apm-check')?.checked,
         walkSpeed: _routeOverlay.querySelector('input[name="route-walk-speed"]:checked')?.value,
         expandedCard: _routeOverlay.querySelector('.route-card.expanded')?.dataset.pathKey || null,
 
@@ -187,12 +192,15 @@ function clearRouteSession() {
 function getFastestRouteDurationMin() {
     // 1) 优先从规划结果缓存读取
     //    如果项目里的全局变量名不同，请替换成实际的缓存变量
+    // 实际全局缓存名是 _currentRouteResults（_renderRouteResults 中写入），
+    // 之前读的 _lastRouteResults/_routeResultsCache 项目中不存在，导致耗时永远取不到、会话永不过期
     const cache = (typeof window !== 'undefined')
-        ? (window._lastRouteResults || window._routeResultsCache || null)
+        ? (window._currentRouteResults || window._lastRouteResults || window._routeResultsCache || null)
         : null;
     if (Array.isArray(cache) && cache.length > 0) {
         const first = cache[0];
-        const sec = first.totalDurationSec ?? first.durationSec ?? first.totalTimeSec ?? first.totalTime;
+        // totalCost 为方案总耗时（秒），与卡片展示的"12分48秒"同源
+        const sec = first.totalCost ?? first.totalDurationSec ?? first.durationSec ?? first.totalTimeSec ?? first.totalTime;
         if (typeof sec === 'number' && isFinite(sec) && sec > 0) return sec / 60;
 
         const min = first.totalDurationMin ?? first.durationMin;

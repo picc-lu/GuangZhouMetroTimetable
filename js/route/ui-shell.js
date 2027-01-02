@@ -156,6 +156,16 @@ function ensureRouteOverlay() {
                                             <span class="route-extra-option-sub">目前仅琶洲 8↔11 与五羊邨 5↔10</span>
                                         </span>
                                     </label>
+                                    <label class="route-extra-option">
+                                        <span class="route-switch">
+                                            <input type="checkbox" id="route-avoid-apm-check">
+                                            <span class="route-switch-track"><span class="route-switch-thumb"></span></span>
+                                        </span>
+                                        <span class="route-extra-option-label">
+                                            <span class="route-extra-option-title">尽量不坐APM</span>
+                                            <span class="route-extra-option-sub">起终点在APM沿线时自动忽略</span>
+                                        </span>
+                                    </label>
 <div class="route-extra-wait-group">
     <div class="route-wait-header">
         <span class="route-extra-option-title">等车时间估算</span>
@@ -1086,6 +1096,8 @@ async function restoreRouteSession() {
     if (aoc) aoc.checked = !!state.avoidOutdoor;
     const acc = _routeOverlay.querySelector('#route-avoid-ctrl-check');
     if (acc) acc.checked = !!state.avoidCtrl;
+    const aapm = _routeOverlay.querySelector('#route-avoid-apm-check');
+    if (aapm) aapm.checked = !!state.avoidAPM;
     if (state.walkSpeed) {
         const ws = _routeOverlay.querySelector(`input[name="route-walk-speed"][value="${state.walkSpeed}"]`);
         if (ws) ws.checked = true;

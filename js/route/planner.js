@@ -205,7 +205,7 @@ function resolveGraphStationNode(rawName, kind) {
 /* ==========================================
    主流程：优先规避延误，无路可走则回退
    ========================================== */
-async function planRoutes(startStation, endStation, departMin, sortMode = 'fastest', maxTransferMin = null, avoidOutOfStation = false, arriveMode = false, avoidCtrlStations = null) {
+async function planRoutes(startStation, endStation, departMin, sortMode = 'fastest', maxTransferMin = null, avoidOutOfStation = false, arriveMode = false, avoidCtrlStations = null, avoidAPM = false) {
     try {
         // 获取最新的车站管制信息（内部自带 60 秒缓存，不会频繁请求接口）
         const ctrlMap = await fetchStationControllers();
@@ -261,7 +261,7 @@ async function planRoutes(startStation, endStation, departMin, sortMode = 'faste
     const allBanned = new Set([...baseBanned, ...delayBanned]);
 
     // 4. 第一次尝试：带延误规避
-    const result = await _runPlanCore(startStation, endStation, departMin, sortMode, maxTransferMin, arriveMode, avoidCtrlStations, allBanned);
+    const result = await _runPlanCore(startStation, endStation, departMin, sortMode, maxTransferMin, arriveMode, avoidCtrlStations, allBanned, avoidAPM);
 
     // 5. 回退判断：如果没结果，且确实是因为延误禁边导致的，尝试包含延误重新规划
     if (result.results.length === 0 && delayBanned.size > 0) {
@@ -277,7 +277,7 @@ async function planRoutes(startStation, endStation, departMin, sortMode = 'faste
 
         if (!hasOnlyTimeRejects) {
             console.warn('[路径] 避开延误导致无路可走，回退到含延误规划');
-            const fallbackResult = await _runPlanCore(startStation, endStation, departMin, sortMode, maxTransferMin, arriveMode, avoidCtrlStations, baseBanned);
+            const fallbackResult = await _runPlanCore(startStation, endStation, departMin, sortMode, maxTransferMin, arriveMode, avoidCtrlStations, baseBanned, avoidAPM);
 
             // 如果回退后有结果，打上标记
             if (fallbackResult.results.length > 0) {
@@ -294,7 +294,7 @@ async function planRoutes(startStation, endStation, departMin, sortMode = 'faste
 /* ==========================================
    核心规划执行（剥离了禁边计算）
    ========================================== */
-async function _runPlanCore(startStation, endStation, departMin, sortMode, maxTransferMin, arriveMode, avoidCtrlStations, globalBannedEdges) {
+async function _runPlanCore(startStation, endStation, departMin, sortMode, maxTransferMin, arriveMode, avoidCtrlStations, globalBannedEdges, avoidAPM = false) {
     // 不同模式使用不同上限
     let TARGET, MAX_K, MAX_CHECK;
     if (arriveMode) {
@@ -521,6 +521,13 @@ async function _runPlanCore(startStation, endStation, departMin, sortMode, maxTr
         });
     };
 
+    // 辅助函数：尽量不坐APM —— 与客控同口径的软降权（排后而非剔除，保证结果数凑满）
+    const isAPMPath = (item) => {
+        if (!avoidAPM) return false;
+        return !!(item.path && Array.isArray(item.path.nodes) &&
+            item.path.nodes.some(n => String(n).split('|')[0] === 'APM'));
+    };
+
     const getMarginsArray = (item) => {
         const allMargins = [...(item.boardingMargins || [])];
         if (item.tyxMargin != null && item.tyxMargin !== 'unknown' && !isNaN(item.tyxMargin)) {
@@ -538,6 +545,15 @@ async function _runPlanCore(startStation, endStation, departMin, sortMode, maxTr
             const bIsCtrl = isCtrlTransfer(b);
             if (aIsCtrl !== bIsCtrl) {
                 return aIsCtrl ? 1 : -1;
+            }
+        }
+
+        // 1.5 同级优先级：尽量不坐APM（软降权，无其他方案时仍可选出）
+        if (avoidAPM) {
+            const aIsAPM = isAPMPath(a);
+            const bIsAPM = isAPMPath(b);
+            if (aIsAPM !== bIsAPM) {
+                return aIsAPM ? 1 : -1;
             }
         }
 

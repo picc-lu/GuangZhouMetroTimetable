@@ -502,6 +502,10 @@ async function _executePlanningPipeline(start, end, resultsEl) {
     }
 
     // 4. 分支执行算路
+    // 尽量不坐APM：起终点不在 APM 沿线站时生效，以软降权方式传入算路排序（与客控同口径，不剔除候选，保证结果凑满）
+    if (cfg.avoidAPM && (_touchesApmEndpoint(startCands) || _touchesApmEndpoint(endCands))) {
+        cfg.avoidAPM = false;
+    }
     let r;
     if (_routeArriveMode) {
         r = await _performArrivePlanning(validCombos, departMin, cfg, ctrlStationsForPlanner);
@@ -604,10 +608,13 @@ async function _executePlanningPipeline(start, end, resultsEl) {
 
                             const actualFrom = getMappedStationName(seg.fromStation, seg.fullLine);
                             const actualTo = getMappedStationName(seg.toStation, seg.fullLine);
-                            let fSeg = await fetchRouteFare(actualFrom, actualTo);
-                            // APM 为独立票制，票价表中无记录，按单一票价 2 元兜底
-                            if (fSeg == null && seg.fullLine === 'APM') {
+                            let fSeg;
+                            if (seg.fullLine === 'APM') {
+                                // APM 为独立票制单一票价 2 元，必须直接兜底：
+                                // 查票价表会经邻近站映射误取线网票价（如 黄埔大道→广州塔 被算成 花城广场北→广州塔=3 元）
                                 fSeg = (typeof APM_FIXED_FARE === 'number') ? APM_FIXED_FARE : 2;
+                            } else {
+                                fSeg = await fetchRouteFare(actualFrom, actualTo);
                             }
                             if (fSeg != null) {
                                 totalFare += fSeg;
@@ -678,6 +685,10 @@ function _getRoutePlanningOptions() {
     const acc = _routeOverlay.querySelector('#route-avoid-ctrl-check');
     if (acc && !isTimeFarFromNow()) avoidCtrlTransfer = acc.checked;
 
+    let avoidAPM = false;
+    const aapm = _routeOverlay.querySelector('#route-avoid-apm-check');
+    if (aapm) avoidAPM = aapm.checked;
+
     let walkSpeed = 1.5;
     const walkSpeedRadio = _routeOverlay.querySelector('input[name="route-walk-speed"]:checked');
     if (walkSpeedRadio) {
@@ -695,11 +706,30 @@ function _getRoutePlanningOptions() {
         maxTransferMin: (mtc && mtc.checked && mti) ? (parseInt(mti.value, 10) || 0) : 5,
         avoidOutOfStation,
         avoidCtrlTransfer,
+        avoidAPM,
         walkSpeed,
         arriveMode: _routeArriveMode,
     });
 
-    return {sortMode, maxTransferMin, avoidOutOfStation, avoidCtrlTransfer};
+    return {sortMode, maxTransferMin, avoidOutOfStation, avoidCtrlTransfer, avoidAPM};
+}
+
+// ====== 尽量不坐APM ======
+// 起终点命中这些 APM 沿线站时，开关自动失效（乘客大概率就是要坐 APM 进出）
+const APM_AVOID_IGNORED_STATIONS = ['体育中心南', '天河南', '黄埔大道', '妇儿中心', '花城大道', '大剧院', '海心沙'];
+
+function _touchesApmEndpoint(cands) {
+    // 只看用户实际输入的主候选站（alias 展开出的邻近站不算，
+    // 否则输入"花城广场北"会因邻近站含"黄埔大道"而误忽略开关）
+    const primary = (cands || [])[0];
+    if (!primary) return false;
+    return APM_AVOID_IGNORED_STATIONS.includes(primary.real) ||
+           APM_AVOID_IGNORED_STATIONS.includes(primary.input);
+}
+
+function _pathUsesAPM(path) {
+    return !!(path && Array.isArray(path.nodes) &&
+        path.nodes.some(n => String(n).split('|')[0] === 'APM'));
 }
 
 /**
@@ -767,7 +797,7 @@ async function _performArrivePlanning(validCombos, targetArriveMin, cfg, ctrlSta
     let isAnyFallbackDelay = false; // 新增
 
     for (const combo of validCombos) {
-        const subR = await planRoutes(combo.s.real, combo.e.real, 12 * 60, cfg.sortMode, cfg.maxTransferMin, cfg.avoidOutOfStation, true, ctrlStationsForPlanner);
+        const subR = await planRoutes(combo.s.real, combo.e.real, 12 * 60, cfg.sortMode, cfg.maxTransferMin, cfg.avoidOutOfStation, true, ctrlStationsForPlanner, cfg.avoidAPM);
         if (subR.error || !subR.results || subR.results.length === 0) continue;
         if (subR.isFallbackDelay) isAnyFallbackDelay = true;
 
@@ -826,6 +856,12 @@ async function _performArrivePlanning(validCombos, targetArriveMin, cfg, ctrlSta
     _applyWaitRatioToResults(pool);
 
     pool.sort((a, b) => {
+        // 尽量不坐APM：含APM方案整体降权（软降权，不剔除）
+        if (cfg.avoidAPM) {
+            const aIsAPM = _pathUsesAPM(a.path);
+            const bIsAPM = _pathUsesAPM(b.path);
+            if (aIsAPM !== bIsAPM) return aIsAPM ? 1 : -1;
+        }
         if (Math.abs(b.actualDepartMin - a.actualDepartMin) > 0.01) return b.actualDepartMin - a.actualDepartMin;
         return a.totalCost - b.totalCost;
     });
@@ -865,7 +901,7 @@ async function _performDepartPlanning(validCombos, actualDepartMin, cfg, ctrlSta
     const fastestExtras = [];
 
     for (const combo of validCombos) {
-        const subR = await planRoutes(combo.s.real, combo.e.real, actualDepartMin, cfg.sortMode, cfg.maxTransferMin, cfg.avoidOutOfStation, false, ctrlStationsForPlanner);
+        const subR = await planRoutes(combo.s.real, combo.e.real, actualDepartMin, cfg.sortMode, cfg.maxTransferMin, cfg.avoidOutOfStation, false, ctrlStationsForPlanner, cfg.avoidAPM);
         if (subR.error) continue;
         if (subR.isFallbackDelay) isAnyFallbackDelay = true;
 
@@ -905,7 +941,7 @@ async function _performDepartPlanning(validCombos, actualDepartMin, cfg, ctrlSta
     const globalFastestCost = baselinePool.length > 0 ? Math.min(...baselinePool.map(x => x.totalCost)) : null;
 
     // 排序逻辑抽离
-    allResults = _sortCombinedRoutes(allResults, cfg.sortMode, globalFastestCost);
+    allResults = _sortCombinedRoutes(allResults, cfg.sortMode, globalFastestCost, cfg.avoidAPM);
 
     const seenPaths = new Set();
     const finalResults = [];
@@ -945,10 +981,18 @@ async function _performDepartPlanning(validCombos, actualDepartMin, cfg, ctrlSta
 /**
  * 合并结果的排序与过滤逻辑
  */
-function _sortCombinedRoutes(allResults, sortMode, globalFastestCost) {
+function _sortCombinedRoutes(allResults, sortMode, globalFastestCost, avoidAPM = false) {
+    // 尽量不坐APM：跨站点对合并后重新排序时，含APM方案整体降权（软降权，不剔除）
+    const apmPenalty = (a, b) => {
+        if (!avoidAPM) return 0;
+        const aIsAPM = _pathUsesAPM(a.path);
+        const bIsAPM = _pathUsesAPM(b.path);
+        if (aIsAPM !== bIsAPM) return aIsAPM ? 1 : -1;
+        return 0;
+    };
     if (sortMode === 'fewer-transfers') {
         allResults = allResults.filter(r => globalFastestCost != null && (r.totalCost - globalFastestCost) <= FEWER_TRANSFERS_MAX_DELTA_SEC);
-        allResults.sort((a, b) => a.interchanges.length - b.interchanges.length || a.totalCost - b.totalCost);
+        allResults.sort((a, b) => apmPenalty(a, b) || a.interchanges.length - b.interchanges.length || a.totalCost - b.totalCost);
     } else if (sortMode === 'conservative') {
         const getMarginsArray = (item) => {
             const allMargins = [...(item.boardingMargins || [])];
@@ -961,6 +1005,9 @@ function _sortCombinedRoutes(allResults, sortMode, globalFastestCost) {
         };
 
         allResults.sort((a, b) => {
+            const penalty = apmPenalty(a, b);
+            if (penalty !== 0) return penalty;
+
             const arrA = getMarginsArray(a);
             const arrB = getMarginsArray(b);
 
@@ -984,7 +1031,7 @@ function _sortCombinedRoutes(allResults, sortMode, globalFastestCost) {
             return a.totalCost - b.totalCost;
         });
     } else {
-        allResults.sort((a, b) => a.totalCost - b.totalCost);
+        allResults.sort((a, b) => apmPenalty(a, b) || a.totalCost - b.totalCost);
     }
     return allResults;
 }
